@@ -73,7 +73,7 @@ const NIGHTS=[
  {id:'n9',cap:2,n:'Cemitério de navios',h:'Segure o fantasma, afaste a baleia, contorne o gelo. Uma coisa de cada vez.',oil:50,best:0.53,
   b:[[[70,120],[100,280],DL],[[280,95],[260,250],[300,400],DR]],g:[[180,82,11]],r:[[125,330,20,205,320]],w:[[262,235,120,215]],
   antes:[{q:'nina',t:'Achei a lista da sua última viagem. {Uma passageira|Um passageiro} só.'},{q:'dalva',t:'Cemitério de navios à frente. Conversa depois.'}],
-  depois:[{q:'nina',t:'{A passageira|O passageiro} sou eu. E o meu casaco ainda está molhado.'},{q:'dalva',t:'Casaco demora a secar quando a noite é a mesma.'},{q:'nina',t:'Capitã, onde está a sua balsa?'}]},
+  depois:[{q:'nina',t:'{A passageira|O passageiro} sou eu. Foi a senhora que me trouxe. E o meu casaco ainda está molhado.'},{q:'dalva',t:'Casaco demora a secar quando a noite é a mesma.'},{q:'nina',t:'Capitã, onde está a sua balsa?'}]},
  // Sacada: um único bote, lento, com um fantasma na curva da rota; é preciso decidir onde congelá-lo.
  {id:'n18',cap:2,n:'O bote do Bento',h:'Fantasma congelado na rota vira parede. Deixe-o sair da curva no escuro e só então prenda-o na luz.',oil:42,best:0.55,v:[26],tb:['bote'],
   b:[[[230,95],[250,230],[120,300],DL]],g:[[185,260,14],[120,150,8]],l:[[245,310]],

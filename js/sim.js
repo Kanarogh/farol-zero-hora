@@ -9,7 +9,7 @@ const bate=(m,o)=>{const h=HIT[m.k];return Math.hypot((o.x-m.x)/h[0],(o.y-m.y)/h
 // A serpente precisa de ALERTA segundos de luz antes de nadar; m.alerta vai de 0 a 1 e baixa devagar no escuro
 const ALERTA=.35;
 // dificuldade: o óleo, v velocidade dos monstros, al aviso da serpente (s), r intervalo dos raios
-const DIF=[{n:'Fácil',o:1.35,v:.78,al:.6,r:1.35},{n:'Médio',o:1,v:1,al:ALERTA,r:1},{n:'Difícil',o:.86,v:1.18,al:.2,r:.85}];
+const DIF=[{n:'Fácil',o:1.35,v:.78,al:.6,r:1.35},{n:'Médio',o:1,v:1,al:ALERTA,r:1},{n:'Difícil',o:.86,v:1.13,al:.2,r:.85}];
 function mkGame(N,d=1){const D=DIF[d]||DIF[1],o=d==2&&N.c?.96:D.o;return{t:0,oil:N.oil*o,max:N.oil*o,al:D.al,dv:D.v,dol:D.o,need:N.b.length,saved:0,lost:0,
  boats:N.b.map((p,i)=>mkBoat(p,N.v&&N.v[i],N.tb&&N.tb[i])),rocks:(N.r||[]).map(([x,y,r,X,Y])=>({x,y,r,A:[x,y],B:[X,Y],to:1,t:0})),
  cans:(N.c||[]).map(([x,y])=>({x,y,f:0,t:0})),lens:(N.l||[]).map(([x,y])=>({x,y,on:false,t:0})),storm:(N.storm||0)*D.r,bolt:(N.storm||0)*D.r,flash:0,

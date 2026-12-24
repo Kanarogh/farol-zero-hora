@@ -3,7 +3,7 @@
 const PROLOGO=[
  {c:'carta',t:'Bento, seu avô, cuida sozinho do farol de uma ilha pequena. Na última carta, veio o convite de sempre.'},
  {c:'mar',t:'Você atravessou o mar de noite para passar uns dias com ele. Da viagem, só lembra do farol brilhando ao longe. Depois, nada.'},
- {c:'cais',t:'Acordou no cais da ilha, com o casaco encharcado e sem saber como chegou ali. O relógio da torre marca meia-noite. Já faz horas.'},
+ {c:'cais',t:'Acordou no cais da ilha, com o casaco encharcado e sem saber como chegou ali. O relógio da torre marca meia-noite.'},
  {c:'farol',t:'O farol está vazio, a lâmpada está apagada e ninguém viu o Bento. Enquanto ele não aparece, quem cuida da luz é você.'}];
 let prologando=null;
 const RP={};function foto(n){if(!(n in RP)){RP[n]=null;const i=new Image();i.onload=()=>RP[n]=i;i.src=`assets/${n}.webp`}return RP[n]}

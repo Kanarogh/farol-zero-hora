@@ -2,7 +2,7 @@
 // VERSAO e ARQUIVOS são escritos por `node ferramentas/versao.mjs`: rode antes de cada publicação.
 // Cada arquivo é conferido pelo seu sha256, então uma versão nunca mistura arquivos de outra.
 /*<gerado>*/
-const VERSAO='8687ebbf1c',ARQUIVOS={
+const VERSAO='e9fbd28c32',ARQUIVOS={
  "assets/atlas.json": "l6Do7IrqWFIz7N3xN21eu0sX2qBq3RyiaZ3gjiW4eBw=",
  "assets/baleia-dorme-escuro.webp": "59inVbm55CQGnKfs1UWPdnws/R5q9j4vdaRX3laFSg0=",
  "assets/baleia-dorme-luz.webp": "M0N0Ph3WMv0D3tIJgvvqf53MsRVQkSe7ye4tdM08JCw=",
@@ -104,10 +104,10 @@ const VERSAO='8687ebbf1c',ARQUIVOS={
  "js/arte.js": "L9+xj2VMbEmQNIrZkpCxy9Z0M0P7tPrICEFwRVtpxOc=",
  "js/efeitos.js": "/sYFilMW9kXTKQ4KCU5VmzA9m5n89APkfwpNJxkMeDQ=",
  "js/jogo.js": "zomH2XWeCWr6/G5mXTywAi4kOKFRhy2CPeY7EJFrEvo=",
- "js/niveis.js": "berx1mK1OMzIygPu80T+JFYHzqDDWu/G6nsRQudr4Z0=",
+ "js/niveis.js": "LJ9oDcQ461gwaCm94cjAn2dtRixKFmI/ZrQkqxHBqqk=",
  "js/offline.js": "sv8r6hJ9EEZ17u3udHMjuSMekKf9Q3LY7SZWLbIglL4=",
- "js/prologo.js": "okLgAxstnekquPXlntwo2lca6IhpttIyXjro/MtvW3I=",
- "js/sim.js": "BwxMbKdRnHYQzOaWw5D4CrGMH2B1PmgX0t5xSLCMswA=",
+ "js/prologo.js": "e7iX+aJ0uxw/VmInuWCKo3+QjNU9b5d7sYqE0uIT0A4=",
+ "js/sim.js": "qizl9vP1oCHJdBWtAucEmMMAh1EFh0LNCMNT/Ia25/k=",
  "js/telas.js": "zjpASQIxV50aiw8HdRb5IAxyEIe1/sx2kZEdsc8Ir34=",
  "js/trilha.js": "r2qb+lScw3pi856mYJtYB4m3WxH9s1Hipcbj6TPZ71w=",
  "manifest.webmanifest": "sEtLtkvEOrTq5e9YT+RoLvLAM9HGJFSUv+0+iA71j9M="
