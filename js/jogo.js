@@ -20,7 +20,13 @@ for(const k of['estF','estD'])if(!sv[k]||typeof sv[k]!='object')sv[k]={};
 if(!Array.isArray(sv.jogos)){sv.jogos=[];sv.at=[0,0,0];[sv.estF,sv.est,sv.estD].forEach((e,d)=>{if(Object.keys(e).length||d==1&&Object.keys(sv.visto).length)sv.jogos.push({id:sv.at[d]=d+1,dif:d,est:{...e},visto:{...sv.visto},t:0})});save()}
 sv.jogos=sv.jogos.filter(j=>j&&j.id&&j.est&&j.visto&&[0,1,2].includes(j.dif));if(!Array.isArray(sv.at))sv.at=[0,0,0];
 const MAX_JOGOS=12;
-function criaJogo(d,novo){const j={id:1+Math.max(0,...sv.jogos.map(j=>j.id)),dif:d,est:{},visto:{},novo:!!novo,t:Date.now()};sv.jogos.push(j);sv.at[d]=j.id;return j}
+// protagonistas: todos netos do Bento. j.h é o escolhido e j.nome o nome digitado (vazio = nome padrão)
+const HEROIS=[{id:'nina',n:'Nina'},{id:'lia',n:'Lia'},{id:'tito',n:'Tito',m:1},{id:'caio',n:'Caio',m:1}];
+const heroiDe=j=>HEROIS.find(h=>h.id==j?.h)||HEROIS[0],limpaNome=s=>String(s??'').replace(/[<>{}|\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,14).trim();
+const heroi=()=>heroiDe(jogo()).id,nomeDoJogo=(j=jogo())=>limpaNome(j.nome)||heroiDe(j).n;
+// {feminino|masculino} e {nome} nas falas
+const ajustaFala=t=>t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,f,m)=>heroiDe(jogo()).m?m:f).replace(/\{nome\}/g,()=>nomeDoJogo());
+function criaJogo(d,novo,h,nome){const j={id:1+Math.max(0,...sv.jogos.map(j=>j.id)),h:h||'nina',nome:limpaNome(nome),dif:d,est:{},visto:{},novo:!!novo,t:Date.now()};sv.jogos.push(j);sv.at[d]=j.id;return j}
 const jogoDe=d=>sv.jogos.find(j=>j.id==sv.at[d]&&j.dif==d)||sv.jogos.filter(j=>j.dif==d).sort((a,b)=>b.t-a.t)[0];
 const jogo=()=>jogoDe(sv.dif)||criaJogo(sv.dif);
 const temProgresso=j=>!!(j&&(Object.keys(j.est).length||j.meio));
@@ -108,7 +114,9 @@ function start(i,retoma){aim=null;if(i>=NIGHTS.length)i=-1;night=i;mode='play';p
  const run=g,id=idNoite(i),comeca=()=>{if(g!==run||mode!='play')return;if(N&&!jogo().visto[id]){jogo().visto[id]=1;save()}
   if(typeof tituloNoite=='function')tituloNoite(N?`Noite ${i+1}`:'Noite sem fim',N?N.n:DIF[sv.dif].n);
   N?avisa(`Noite ${i+1}: ${N.n}`,N.h):avisa('Noite sem fim','Cada barco salvo devolve óleo. Três seguidos dão um bônus. Você tem três vidas.',4)};
- N&&!jogo().visto[id]?falar(N.antes,comeca):comeca()}
+ if(!N||jogo().visto[id])return comeca();
+ const fala=()=>{if(g===run&&mode=='play')falar(N.antes,comeca)};
+ if(i==0&&typeof prologo=='function'){falando=true;$('hud').hidden=true;prologo(()=>{falando=false;$('hud').hidden=false;fala()})}else fala()}
 function finish(win,why,k){if(over)return;over=win?1:2;let s=0;const run=g,N=NIGHTS[night];pid=null;aim=null;
  if(win){apaga();const f=g.oil/g.max,p=(sv.dif==0?N.bestF:sv.dif==2?N.bestD:0)||N.best||.5,id=idNoite(night);s=f>=p*.55?3:f>=p*.25?2:1;delete jogo().meio;jogo().t=Date.now();luzesDif()[id]=Math.max(luzesDif()[id]||0,s);save();sfx.win();vibra([20,60,20]);if(id=='n12')soltaOMar(g)}
  else{if(N){delete jogo().meio;save()}if(!lento)apaga()}

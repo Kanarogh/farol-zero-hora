@@ -25,7 +25,7 @@ async def main():
     await pg.tap('#play');await pg.wait_for_timeout(300);d=await E(est);ok('volta ao meio da noite igual',a==d and json.loads(a)[1]>0,(a,d))
     await E("aim={x:180,y:300};pid=99");await pg.wait_for_timeout(400);ok('noite retomada anda',await E("g.t")>json.loads(a)[1]);await E("apaga();home()")
     # novo jogo na mesma dificuldade
-    await pg.tap('#bnovo');await pg.wait_for_timeout(300);await pg.screenshot(path='/tmp/w2.png');await pg.tap('#ncomeca');await pg.wait_for_timeout(300)
+    await pg.tap('#bnovo');await pg.wait_for_timeout(300);await pg.screenshot(path='/tmp/w2.png');await pg.tap('#ncomeca');await pg.tap('#cvai');await pg.wait_for_timeout(150);await pg.tap('#ppula');await pg.wait_for_timeout(300)
     ok('novo jogo começa na 1 com a fala',await E("[night,!!falaAtual,jogo().novo,Object.keys(jogo().est).length]")==[0,True,True,0])
     ok('no novo só a noite 1 está aberta',await E("[liberada(0),liberada(1)]")==[True,False])
     await pg.tap('#pula');await E("aim={x:180,y:200};pid=99");await pg.wait_for_timeout(500);await E("apaga();g.boats.forEach(o=>o.done=true);g.saved=g.need;finish(true)");await pg.wait_for_timeout(300);await E("home()")
@@ -40,7 +40,7 @@ async def main():
     await pg.locator('.lixo').first.tap();await pg.tap('[data-sim]');ok('apagar tira um',await pg.locator('.jogo').count()==2)
     ok('recorde do sem fim preservado',await E("sv.rec")==9)
     pg=await abre(None);ok('primeira vez sem Novo jogo',not await pg.is_visible('#bnovo') and (await pg.inner_text('#play')).split('\n')[0]=='Jogar')
-    await pg.tap('#play');await pg.wait_for_timeout(350);await pg.screenshot(path='/tmp/w4.png');await pg.locator('#ndif button').nth(2).tap();await pg.tap('#ncomeca');await pg.wait_for_timeout(200);ok('primeira vez escolhe o nível',await pg.evaluate("[night,sv.dif,g.al,jogo().dif]")==[0,2,.2,2])
+    await pg.tap('#play');await pg.wait_for_timeout(350);await pg.screenshot(path='/tmp/w4.png');await pg.locator('#ndif button').nth(2).tap();await pg.tap('#ncomeca');await pg.tap('#cvai');await pg.wait_for_timeout(150);await pg.tap('#ppula');await pg.wait_for_timeout(200);ok('primeira vez escolhe o nível',await pg.evaluate("[night,sv.dif,g.al,jogo().dif]")==[0,2,.2,2])
     await pg.evaluate("home()");ok('nível aparece no menu','difícil' in await pg.inner_text('#play'));ok('nível só no Novo jogo',await pg.locator('.dif').count()==1)
     pg=await abre({**velho,'dif':0});ok('nível sem partida cai na última jogada','Continuar' in await pg.inner_text('#play'));await pg.tap('#tonights');await pg.wait_for_timeout(300);await pg.screenshot(path='/tmp/w3.png')
     pg=await abre(velho,360,600);await pg.screenshot(path='/tmp/w5.png')

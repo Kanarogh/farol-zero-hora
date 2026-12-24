@@ -10,12 +10,14 @@ const AT={barco:[1,56,48,25.5,34,2],cargueiro:[1,68,48,33,34,2],lancha:[1,66,38,
  baleia:[4,100,48,54,30,2],'baleia-dorme':[1,100,44,54,26,2],esguicho:[4,28,26,14,24,1],fantasma:[4,70,56,34,39,2],
  'gelo-a':[1,50,42,25,24,2],'gelo-b':[1,50,42,25,24,2],barril:[1,28,30,14,16.5,2],'boia-lente':[2,28,42,14,28,2],
  raio:[1,16,34,8,17,1],relampago:[1,30,62,16,0,1],espuma:[4,72,14,36,4,2],respingo:[5,52,40,26,31,1],onda:[3,26,7,13,3.5,2],
- lua:[1,34,34,17,17,1],nuvem:[2,72,22,36,13,1],farol:[2,50,136,26,34,2],'vila-e':[1,96,84,78,30,2],'vila-d':[1,96,84,18,30,2],
+ lua:[1,34,34,17,17,1],nuvem:[2,72,22,36,13,1],farol:[2,50,136,26,34,2],
+ 'varanda-nina':[1,20,23,26,10,2],'varanda-lia':[1,20,23,26,10,2],'varanda-tito':[1,20,23,26,10,2],'varanda-caio':[1,20,23,26,10,2],
+ 'vila-e':[1,96,84,78,30,2],'vila-d':[1,96,84,18,30,2],
  costa:[1,720,165,360,30,2],fundo:[1,400,830,0,0,2],cartaz:[1,480,1040,0,0,2]};
 const IM={}; // 'barco-luz' -> imagem pronta
 function carregaArte(ao){
  const l=[];for(const n in AT)AT[n][5]==2?l.push(n+'-escuro',n+'-luz'):l.push(n);
- for(const p of['nina','nina-seria','bento','dalva','mare'])l.push('ret-'+p);
+ for(const p of['nina','nina-seria','lia','lia-seria','tito','tito-seria','caio','caio-seria','bento','dalva','mare'])l.push('ret-'+p);
  let ok=0;const diz=()=>{const p=ok/l.length;try{ao&&ao(p)}catch(e){}const b=$('cbar');if(b)b.style.transform=`scaleX(${p})`};diz();
  return Promise.all(l.map(n=>new Promise(r=>{let i=new Image(),foi=0,tent=0;const fim=()=>{if(foi)return;foi=1;ok++;diz();r()};setTimeout(fim,6000); // arquivo que não responde não segura a abertura
   i.onload=()=>{const a=AT[n.replace(/-(luz|escuro)$/,'')];if(a){IM[n]=i;if(foi)fundoDe=cartDe=''}(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(fim)};i.onerror=()=>{if(tent++)return fim();setTimeout(()=>{i.src='assets/'+n+'.webp?2'},400)};i.src='assets/'+n+'.webp'})))
@@ -34,6 +36,9 @@ const SEMARTE={barco:'#ee5a34',cargueiro:'#1f5f78',lancha:'#f6a62a',bote:'#3f8f9
 function reserva(n,x,y,dir,ct){const k=n.split('-')[0],cor=SEMARTE[k];if(!cor)return;const esc=n.endsWith('-escuro');ct.save();ct.translate(x,y);ct.scale(dir,1);ct.fillStyle=k=='fantasma'?(esc?'#7fe0c0':'#c9c9d6'):esc&&k!='farol'?'#7fa9b0':cor;ct.strokeStyle='#23142e';ct.lineWidth=2;ct.beginPath();
  if(k=='farol'){ct.rect(-13,14,26,86);ct.rect(-10,-10,20,24)}else if(k=='serpente'||k=='baleia')ct.ellipse(0,2,k=='baleia'?34:26,k=='baleia'?14:8,0,0,TAU);else if(k=='gelo'){ct.moveTo(-19,14);ct.lineTo(-4,-18);ct.lineTo(19,14);ct.closePath()}else if(k=='barril'||k=='boia')ct.arc(0,0,10,0,TAU);
  else{ct.moveTo(-21,0);ct.lineTo(22,-2);ct.lineTo(13,11);ct.lineTo(-15,11);ct.closePath();if(k!='bote'){ct.moveTo(0,-2);ct.lineTo(0,-26);ct.lineTo(14,-4);ct.closePath()}}ct.fill();ct.stroke();ct.restore()}
+
+/* quem está na varanda: heroi() (jogo.js) devolve 'nina', 'lia', 'tito' ou 'caio'; sem o arquivo da pessoa, fica a Nina */
+function naVaranda(v){let q='nina';try{if(typeof heroi=='function')q=heroi()}catch(e){}const n='varanda-'+q+'-'+v;return IM[n]?n:'varanda-nina-'+v}
 
 /* ---------- camadas paradas, pintadas uma vez por tamanho de tela ---------- */
 let fundoDe='',camE,camL,camD,camT,camTL; // mar escuro, mar claro, terra à noite, terra no amanhecer
@@ -141,12 +146,14 @@ function preparaCartaz(){const chave=cv.width+','+cv.height;if(chave==cartDe)ret
   const F=IM[i==E?'fundo-escuro':'fundo-luz'],e=520/236,w=400*e;if(F)for(let n=-Math.ceil((cP.ox+240)/w);n*w<480+cP.ox;n++){q.save();if(n%2){q.translate((n+1)*w,0);q.scale(-1,1)}else q.translate(n*w,0);q.drawImage(F,0,0,w+1,830*e);q.restore()}
   const t=document.createElement('canvas');t.width=960;t.height=2080;const u=t.getContext('2d');u.drawImage(i,0,0);const G=u.createLinearGradient(0,0,960,0);for(const[x,o]of[[0,0],[.16,1],[.86,1],[1,0]])G.addColorStop(x,`rgba(0,0,0,${o})`);u.globalCompositeOperation='destination-in';u.fillStyle=G;u.fillRect(0,0,960,2080);q.drawImage(t,0,0,480,1040);ex(q);return o};
  const X=352,Y=470,luz=(q,r,a,b)=>{const G=q.createRadialGradient(X,Y,6,X,Y,r);G.addColorStop(0,a);G.addColorStop(.35,b);G.addColorStop(1,'#ffdf8a00');q.fillStyle=G;q.fillRect(X-r,Y-r,2*r,2*r)};
- cE=faz(E,q=>{ // a lanterna e Nina ficam sempre acesas
-  q.save();q.beginPath();q.moveTo(300,437);q.bezierCurveTo(306,404,330,390,352,386);q.bezierCurveTo(374,390,398,404,404,437);q.rect(317,434,70,74);q.moveTo(318,462);q.arc(301,462,17,0,TAU);q.rect(288,474,28,34);q.rect(283,505,138,30);q.clip();q.drawImage(Z,560,660,300,300,280,330,150,150);q.restore();luz(q,120,'#fff6c890','#ffdf8a38')});
+ cE=faz(E,q=>{ // a lanterna fica sempre acesa
+  q.save();q.beginPath();q.moveTo(300,437);q.bezierCurveTo(306,404,330,390,352,386);q.bezierCurveTo(374,390,398,404,404,437);q.rect(317,434,70,74);q.rect(283,505,138,30);q.clip();q.drawImage(Z,560,660,300,300,280,330,150,150);q.restore();luz(q,120,'#fff6c890','#ffdf8a38')});
  cZ=faz(Z,q=>luz(q,480,'#fff6c8c0','#ffefad50'))}
 function cartaz(){preparaCartaz();tx=ty=0;if(!cE){c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#0c2a33';c.fillRect(0,0,cv.width,cv.height);c.restore();return}
  cola(cE,0);const X=352,Y=470,a=Math.PI+.02+((beam?beam.a:-1.57)+Math.PI/2)*.62,h=.27,R=Math.max(560,X+cP.ox+60),q=caixa(X,Y,a,h,R),k=cP.k;
- c.save();c.setTransform(k,0,0,k,cP.x,cP.y);revela(cZ,[q[0]*k+cP.x,q[1]*k+cP.y,q[2]*k+cP.x,q[3]*k+cP.y],m=>cone1(m,X,Y,a,h,R,z=>{z.moveTo(X,Y);z.arc(X,Y,R,a-h,a+h);z.closePath()},.17),()=>poeira(X,Y,a,h,R*.8,clock));c.restore()}
+ c.save();c.setTransform(k,0,0,k,cP.x,cP.y);revela(cZ,[q[0]*k+cP.x,q[1]*k+cP.y,q[2]*k+cP.x,q[3]*k+cP.y],m=>cone1(m,X,Y,a,h,R,z=>{z.moveTo(X,Y);z.arc(X,Y,R,a-h,a+h);z.closePath()},.17),()=>poeira(X,Y,a,h,R*.8,clock));
+ // a pessoa entra por cima do cartaz pronto, sempre acesa: trocar de protagonista não refaz cache nenhum
+ const p=IM[naVaranda('luz')],e=3.52;if(p){const t=AT['varanda-nina'];c.drawImage(p,X-t[3]*e,Y-t[4]*e,t[1]*e,t[2]*e)}c.restore()}
 
 /* ---------- efeitos com relógio próprio ---------- */
 let efeitos=[];
@@ -184,6 +191,7 @@ function pinta(){
  if(cheio&&!dawn){c.globalAlpha=Math.min(.75,g.flash);terra(camTL);sp('farol-luz',1,L.x,L.y);c.globalAlpha=1}
  if(dawn){c.save();c.beginPath();c.arc(L.x,L.y,Math.max(1,dawn*760),0,TAU);c.clip();terra(camTL);sp('farol-luz',1,L.x,L.y);c.restore()}
  if(on){const G=c.createRadialGradient(L.x,L.y,3,L.x,L.y,74);G.addColorStop(0,'#fffbe0c0');G.addColorStop(.22,'#ffe69a66');G.addColorStop(1,'#ffdf8a00');c.fillStyle=G;c.fillRect(L.x-74,L.y-74,148,148)}
+ sp(naVaranda(on?'luz':'escuro'),0,L.x,L.y); // depois do clarão, para a pessoa não sumir nele
  perigo();despertar();desenhaEfeitos();
  for(const p of parts){c.globalAlpha=Math.max(0,Math.min(1,p.l));c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,TAU);c.fill()}c.globalAlpha=1;
  c.restore()}

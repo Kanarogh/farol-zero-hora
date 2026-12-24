@@ -59,8 +59,13 @@
 
 <section id="novo" class="scr" hidden role="dialog" aria-label="Novo jogo"><div class="folha"><h2>Novo jogo</h2><p id="ntxt"></p>
   <div class="dif" id="ndif" role="group" aria-label="Dificuldade do novo jogo"><button>Fácil</button><button>Médio</button><button>Difícil</button></div><p id="ndesc"></p>
-  <button class="go" id="ncomeca">Começar</button><button class="fio" id="nvolta">Voltar</button></div></section>
+  <button class="go" id="ncomeca">Continuar</button><button class="fio" id="nvolta">Voltar</button></div></section>
+<section id="perso" class="scr" hidden role="dialog" aria-label="Escolha de personagem"><form class="folha" id="persof" autocomplete="off"><h2>Quem é você?</h2><p>Escolha quem vai cuidar do farol do Bento.</p>
+  <div id="herois" role="group" aria-label="Personagem"></div>
+  <label for="pnome">Seu nome</label><input id="pnome" name="apelido" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+  <button class="go" id="cvai">Começar a história</button><button type="button" class="fio" id="pvolta">Voltar</button></form></section>
 <section id="salvos" class="scr" hidden><header><button id="sback" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Jogos salvos</h2></header><div id="lista"></div></section>
+<section id="prologo" hidden aria-label="Prólogo"><canvas id="pcena" class="entra" aria-hidden="true"></canvas><button id="ppula">Pular</button><div id="ppapel"><p id="ptxt" aria-live="polite"></p><div id="ppe"><span id="ppontos"></span><b>Toque para continuar</b></div></div></section>
 <section id="nights" class="scr" hidden>
   <header><button id="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Carta das noites<small id="cdif"></small></h2><span id="total"></span></header>
   <div id="rolo"><div id="grid"></div></div>
@@ -82,6 +87,7 @@
 <script src="js/arte.js"></script>
 <script src="js/efeitos.js"></script>
 <script src="js/telas.js"></script>
+<script src="js/prologo.js"></script>
 <script src="js/jogo.js"></script>
 <script src="js/trilha.js"></script>
 </body>

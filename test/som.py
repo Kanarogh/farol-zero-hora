@@ -13,7 +13,7 @@ async def main():
      await pg.evaluate("an=ac.createAnalyser();an.fftSize=32768;mestre.connect(an);nivel=()=>{const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return [trilhaAtual,+Math.sqrt(d.reduce((s,x)=>s+x*x,0)/d.length).toFixed(3),+Math.max(...d.map(Math.abs)).toFixed(2)]};0")
      await pg.wait_for_timeout(1500);print('menu',await pg.evaluate("[ac.state,...nivel()]"))
      await pg.evaluate("vz=0;const _t=tone;tone=function(...a){vz++;return _t(...a)};0")
-     await pg.tap('#play');await pg.tap('#ncomeca');await pg.wait_for_timeout(1600);print('fala',await pg.evaluate("[...nivel(),'blips '+vz]"))
+     await pg.tap('#play');await pg.tap('#ncomeca');await pg.tap('#cvai');await pg.wait_for_timeout(150);await pg.tap('#ppula');await pg.wait_for_timeout(1600);print('fala',await pg.evaluate("[...nivel(),'blips '+vz]"))
      await pg.tap('#pula');await pg.wait_for_timeout(2500);print('escuro',await pg.evaluate("nivel()"))
      await pg.evaluate("aim={x:180,y:200};pid=99");await pg.wait_for_timeout(1800);print('luz',await pg.evaluate("nivel()"));await pg.evaluate("apaga()")
      await pg.evaluate("home()");await pg.wait_for_timeout(300);await pg.tap('#bsom');await pg.wait_for_timeout(1500);print('mudo',await pg.evaluate("nivel()"),'erros',er)

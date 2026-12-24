@@ -3,11 +3,11 @@
 let falaAtual=null;
 const CAPITULOS=()=>typeof CAPS!='undefined'&&CAPS.length?CAPS:[{n:'As noites',t:'Leve cada barco ao porto.'}];
 const capDe=i=>typeof CAPS!='undefined'&&CAPS.length?(NIGHTS[i].cap??Math.min(CAPS.length-1,Math.floor(i/Math.ceil(NIGHTS.length/CAPS.length)))):0;
-const nomeDe=q=>typeof PERS!='undefined'&&PERS[q]?PERS[q].n:{nina:'Nina',bento:'Bento',dalva:'Capitã Dalva',mare:'A Maré'}[q]||'';
+const nomeDe=q=>q=='nina'?nomeDoJogo():typeof PERS!='undefined'&&PERS[q]?PERS[q].n:{nina:'Nina',bento:'Bento',dalva:'Capitã Dalva',mare:'A Maré'}[q]||'';
 const poePausa=v=>{try{pausado=v}catch(e){}};
 const ico=(n,cl='',st='')=>`<svg class="${cl}" style="${st}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const luzes=(n,atraso)=>[0,1,2].map(i=>ico('luz',i<n?'on':'',atraso&&i<n?`animation-delay:${.35+i*.4}s`:'')).join('');
-const show=id=>{for(const s of['home','nights','end','pausa','salvos','novo'])$(s).hidden=s!=id;$('fala').hidden=true;falaAtual?.para();falaAtual=null;document.body.classList.remove('conversa');$('hud').hidden=id!=''&&id!='end';frotaDe=''};
+const show=id=>{for(const s of['home','nights','end','pausa','salvos','novo','perso'])$(s).hidden=s!=id;$('fala').hidden=true;falaAtual?.para();falaAtual=null;if(typeof prologando!='undefined'&&prologando){prologando.para();prologando=null}document.body.classList.remove('conversa');$('hud').hidden=id!=''&&id!='end';frotaDe=''};
 /* ---------- abertura ---------- */
 function home(){mode='home';poePausa(false);beam=aim=null;amb(false);g=mkGame(DEMO);dawn=0;parts=[];efeitos=[];$('hint').innerHTML='';show('home');
  // sem partida no nível atual, mostra a última que foi jogada
@@ -58,7 +58,7 @@ function hud(){const e=night<0,f=Math.max(0,Math.min(1,g.oil/g.max)),o=f.toFixed
 /* ---------- fim de noite. r={win,s:luzes 0-3,rec:novo recorde,why:motivo,k:causa s|w|g|oleo} ---------- */
 function telaFim(r){const{win,s,rec,why,k}=r,e=night<0,fim=win&&!e&&night==NIGHTS.length-1;show('end');$('hud').hidden=true;$('hint').style.opacity=0;$('end').classList.toggle('fim',!!fim);
  const causa=k||(/serpente/i.test(why||'')?'s':/baleia/i.test(why||'')?'w':/fantasma/i.test(why||'')?'g':/óleo/i.test(why||'')?'oleo':'');
- $('eret').src=`assets/ret-${fim?'bento':win||rec?'nina':causa=='oleo'?'bento':causa=='g'?'mare':'dalva'}.webp`;
+ $('eret').src=`assets/ret-${fim?'bento':win||rec?heroi():causa=='oleo'?'bento':causa=='g'?'mare':'dalva'}.webp`;
  $('es').hidden=!win;$('es').innerHTML=win?luzes(s,!fim):'';$('es').setAttribute('aria-label',`${s||0} de 3 luzes`);
  $('eo').hidden=!win||fim;const b=$('eo').querySelector('b');b.style.transform='scaleX(0)';if(win){const f=Math.max(0,Math.min(1,g.oil/g.max));$('eo').querySelector('span').textContent=`Óleo que sobrou: ${Math.round(f*100)}%`;requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${f})`))}
  const D=typeof DICAS_DERROTA!='undefined'&&DICAS_DERROTA[causa];$('ed').textContent=!win&&D&&D.length?D[Math.random()*D.length|0]:'';
@@ -69,16 +69,16 @@ function telaFim(r){const{win,s,rec,why,k}=r,e=night<0,fim=win&&!e&&night==NIGHT
  else{$('et').textContent='O farol apagou';$('ep').textContent=why||'';$('e1').textContent='Tentar de novo'}}
 /* ---------- conversa ---------- */
 // falas em que Nina não sorri (um campo h:'seria' ou h:'alegre' na fala vale mais que esta regra)
-const SERIA=/^(Vazio|Foi ele|Esperar é só|A passageira sou|Achei a lista|Então ele está|Capitã\. Farol|Capitã, (onde|a senhora sabia)|Conferi o livro|O tanque está|Quem falou|Ela quem|Quero o mar vazio|Facho fino|Aguenta aí|Tem um barco atrás|Aquele navio|E se a luz)/;
+const SERIA=/^(Vazio|Foi ele|Esperar é só|(A passageira|O passageiro) sou|Achei a lista|Então ele está|Capitã\. Farol|Capitã, (onde|a senhora sabia)|Conferi o livro|O tanque está|Quem falou|Ela quem|Quero o mar vazio|Facho fino|Aguenta aí|Tem um barco atrás|Aquele navio|E se a luz)/;
 const COR={nina:'#d9861a',bento:'#a8432e',dalva:'#27456e',mare:'#167f88'};
 function dialogo(falas,aoTerminar){const fim=aoTerminar||(()=>{});if(!falas||!falas.length)return fim();
  const el=$('fala'),b=$('balao');const pessoa=NIGHTS[night]?.id=='n12'&&over==1; // no fim, Bento fala de viva voz
  let i=-1,ant='',tm=0,n=0,txt='';el.hidden=false;document.body.classList.add('conversa');
  const completa=()=>{clearInterval(tm);n=txt.length;$('ftxt').textContent=txt;b.classList.add('pronto')};
  const acaba=()=>{clearInterval(tm);if(!falaAtual)return;falaAtual=null;el.hidden=true;document.body.classList.remove('conversa');fim()};
- const segue=()=>{if(i>=0&&n<txt.length)return completa();if(++i>=falas.length)return acaba();const f=falas[i];txt=f.t;n=0;b.classList.remove('pronto');b.classList.toggle('diario',f.q=='bento'&&!pessoa);
+ const segue=()=>{if(i>=0&&n<txt.length)return completa();if(++i>=falas.length)return acaba();const f=falas[i];txt=ajustaFala(f.t);n=0;b.classList.remove('pronto');b.classList.toggle('diario',f.q=='bento'&&!pessoa);
   $('fnome').textContent=nomeDe(f.q)+(f.q=='bento'&&!pessoa?', no diário':'');$('fnome').style.setProperty('--cor',COR[f.q]||'');$('falaq').className=f.q=='nina'?'':'dir';
-  const im=$('fret');const rt=f.q=='nina'&&(f.h=='seria'||SERIA.test(f.t)&&f.h!='alegre')?'nina-seria':f.q;if(rt!=ant){const novo=!ant.startsWith(f.q);ant=rt;im.src=`assets/ret-${rt}.webp`;if(novo){im.classList.remove('entra');void im.offsetWidth;im.classList.add('entra')}}
+  const im=$('fret');const rt=f.q=='nina'&&(f.h=='seria'||SERIA.test(txt)&&f.h!='alegre')?heroi()+'-seria':f.q=='nina'?heroi():f.q;if(rt!=ant){const novo=!ant||ant.split('-')[0]!=rt.split('-')[0];ant=rt;im.src=`assets/ret-${rt}.webp`;if(novo){im.classList.remove('entra');void im.offsetWidth;im.classList.add('entra')}}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return completa();
   const t=$('ftxt');const s=document.createElement('span');t.textContent='';const v=document.createTextNode('');t.append(v,s);s.textContent=txt;tm=setInterval(()=>{n=Math.min(txt.length,n+1);v.data=txt.slice(0,n);if(typeof vozFala=='function')vozFala(f.q,txt[n-1],n);s.textContent=txt.slice(n);if(n>=txt.length)completa()},22)};
  falaAtual?.para();falaAtual={segue,acaba,para:()=>clearInterval(tm)};segue()}
@@ -93,12 +93,18 @@ const NIVEL=['Mais óleo e monstros lentos','Como o jogo foi pensado','Pouco ól
 let novoDif=1,apagar=0;
 function dataJogo(t){if(!t)return'Salvo antes desta versão';const d=new Date(t),h=new Date(),dia=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),n=Math.round((dia(h)-dia(d))/864e5),hr=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
  return n<=0?`Hoje, ${hr}`:n==1?`Ontem, ${hr}`:d.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'})}
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let novoH='nina';
+function escolheHeroi(){show('perso');$('home').hidden=false;const j=jogo();novoH=heroiDe(j).id;$('pnome').value=limpaNome(j.nome);pintaHerois()}
+function pintaHerois(){$('herois').innerHTML=HEROIS.map(h=>`<button type="button" data-h="${h.id}" aria-pressed="${h.id==novoH}"><img src="assets/ret-${h.id}.webp" alt=""><span>${h.m?'Neto':'Neta'}</span></button>`).join('');$('pnome').placeholder=HEROIS.find(h=>h.id==novoH).n}
+$('herois').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;novoH=b.dataset.h;for(const x of $('herois').children)x.setAttribute('aria-pressed',x==b);$('pnome').placeholder=HEROIS.find(h=>h.id==novoH).n});
+$('persof').addEventListener('submit',e=>{e.preventDefault();audio();$('pnome').blur();sv.dif=novoDif;sv.jogos=sv.jogos.filter(temProgresso);criaJogo(novoDif,true,novoH,$('pnome').value);save();start(0)});
 function pintaNovo(){[...$('ndif').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==novoDif));$('ndesc').textContent=NIVEL[novoDif];
  const cheio=sv.jogos.filter(temProgresso).length>=MAX_JOGOS;$('ntxt').textContent=cheio?`Você já tem ${MAX_JOGOS} jogos salvos. Apague um para começar outro.`:sv.jogos.some(temProgresso)?'A história recomeça na noite 1. Seu jogo atual continua guardado em Jogos salvos.':'Escolha o nível. Ele vale para o jogo inteiro.';$('ncomeca').hidden=cheio}
 function novoJogo(){novoDif=sv.dif;show('novo');$('home').hidden=false;pintaNovo()}
 function salvos(){show('salvos');const L=sv.jogos.filter(temProgresso).sort((a,b)=>b.t-a.t),at=jogo().id;
  $('lista').innerHTML=(salvou?'':'<p class="aviso">Este navegador está bloqueando o salvamento. O progresso some quando você fechar a página.</p>')+(L.length?L.map(j=>{const n=j.meio?j.meio.n:proximaDe(j),luz=NIGHTS.reduce((s,_,i)=>s+(j.est[idNoite(i)]||0),0),fim=completo(j);
-  return `<article class="jogo ${j.id==at?'atual':''}"><button class="abre" data-j="${+j.id}"><small>${DIF[j.dif].n}${j.id==at?' · em uso':''}</small><b>${fim?'História completa':`Noite ${n+1}: ${NIGHTS[n].n}`}</b><span>${ico('luz')}${luz} de ${NIGHTS.length*3} luzes</span><span>${dataJogo(j.t)}${j.meio?', parado no meio da noite':''}</span></button>`+
+  return `<article class="jogo ${j.id==at?'atual':''}"><button class="abre" data-j="${+j.id}"><img src="assets/ret-${heroiDe(j).id}.webp" alt=""><small>${esc(nomeDoJogo(j))} · ${DIF[j.dif].n}${j.id==at?' · em uso':''}</small><b>${fim?'História completa':`Noite ${n+1}: ${NIGHTS[n].n}`}</b><span>${ico('luz')}${luz} de ${NIGHTS.length*3} luzes</span><span>${dataJogo(j.t)}${j.meio?', parado no meio da noite':''}</span></button>`+
    (apagar==j.id?`<div class="certeza"><span>Apagar de vez?</span><button data-sim="${+j.id}">Apagar</button><button data-nao="1">Manter</button></div>`:`<button class="lixo" data-x="${+j.id}" aria-label="Apagar este jogo"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button>`)+'</article>'}).join(''):'<p class="aviso">Nenhum jogo salvo ainda. O jogo salva sozinho enquanto você joga.</p>')}
 $('ndif').addEventListener('click',e=>{const b=e.target.closest('button');if(b){novoDif=[...$('ndif').children].indexOf(b);pintaNovo()}});
 $('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;audio();
@@ -107,7 +113,7 @@ $('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(d.sim){sv.jogos=sv.jogos.filter(j=>j.id!=d.sim);sv.at=sv.at.map(a=>a==d.sim?0:a);apagar=0;save();salvos()}});
 const click=(id,f)=>$(id).addEventListener('click',()=>{audio();f()});
 click('play',()=>{if(!temProgresso(jogo())&&!jogo().novo)return novoJogo();const m=jogo().meio;start(m?m.n:nextNight(),true)});click('tonights',nights);click('endless',()=>start(-1));click('back',home);click('bnovo',novoJogo);click('bsalvos',()=>{apagar=0;salvos()});click('sback',home);click('nvolta',home);
-click('ncomeca',()=>{sv.dif=novoDif;sv.jogos=sv.jogos.filter(temProgresso);criaJogo(novoDif,true);save();start(0)});
+click('ncomeca',escolheHeroi);click('pvolta',()=>{show('novo');$('home').hidden=false;pintaNovo()});
 click('bpausa',pausa);click('bcont',continua);click('bretry',()=>{continua();start(night)});click('bmenu',home);click('bmapa',nights);
 click('bsnd',()=>{sv.mute=!sv.mute;chaves();save()});click('bvib',()=>{sv.semVib=!sv.semVib;chaves();save();if(!sv.semVib&&typeof vibra=='function')vibra(30)});
 click('e1',()=>over==1?start(night==NIGHTS.length-1?-1:proximaNoite(night)):start(night));click('e2',()=>over==1&&night>=0?nights():home());

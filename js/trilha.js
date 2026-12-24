@@ -9,13 +9,14 @@ const faixaDa=n=>n<0?'semfim':NIGHTS[n].id=='n12'?'zerohora':POR_CAP[Math.floor(
 function ligaTrilha(){if(trilhaOn||!ac)return;trilhaOn=true;
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone no silencioso
  for(const m of Object.values(TRILHAS)){m.vol=ac.createGain();m.vol.gain.value=0;m.fil=ac.createBiquadFilter();m.fil.type='lowpass';m.fil.frequency.value=14000;m.fil.connect(m.vol).connect(mestre);m.src=[];m.prox=0;m.alvo=0}
- busca('tema').then(()=>busca('conversa')).then(()=>busca(faixaDa(nextNight())))}
+ busca('tema').then(()=>busca('noite')).then(()=>busca('conversa')).then(()=>busca(faixaDa(nextNight())))}
 // baixa só o que vai tocar e solta da memória as faixas de noites que ficaram para trás
 function busca(k){const m=TRILHAS[k];if(m.buf||m.falhou>2)return Promise.resolve();if(m.pede)return m.pede;
  return m.pede=fetch(`audio/${k}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((s,n)=>ac.decodeAudioData(b,s,n))).then(b=>{m.buf=b;if(m.bpm)for(const o of Object.values(TRILHAS))if(o!=m&&o.bpm&&!o.ativa&&!o.src.length)o.buf=null}).catch(()=>{m.falhou=(m.falhou||0)+1}).finally(()=>{m.pede=null})}
 // o que deve tocar agora: [faixa, volume, abertura do filtro, tom]
 function cenaSonora(){
  if(mode!='play')return['tema',.9,14000,0];
+ if(typeof prologando!='undefined'&&prologando)return['noite',.85,9000,0];
  if(falaAtual)return over==1&&g.livre?['tema',.55,9000,0]:night>=14?['noite',.62,5000,0]:['conversa',.62,9000,0];
  const f=faixaDa(night),q=night<0||f=='zerohora'?0:TOM[night%5];
  if(pausado)return[f,.3,450,q];
@@ -37,8 +38,8 @@ function batida(){const m=TRILHAS[trilhaAtual];if(!m?.bpm||!m.src?.length||sv.mu
 let ultimoBaque=-9;
 function baque(){if(!ac||ac.currentTime-ultimoBaque<.7)return;ultimoBaque=ac.currentTime;tone(105,.4,'sine',.24,42);chiado(.35,.16,'bandpass',500,2600,0,.03)}
 // voz de cada um: um sonzinho por par de letras, com o tom dançando conforme a letra
-const VOZ={nina:[470,'triangle',.11,.065],bento:[150,'sawtooth',.05,.09],dalva:[250,'square',.035,.07],mare:[205,'sine',.12,.22]};
-function vozFala(q,l,i){if(i%2||!/[a-zà-ú0-9]/i.test(l))return;const[f,ty,v,d]=VOZ[q]||VOZ.nina,k=2**([0,2,4,7,9,-3][l.toLowerCase().charCodeAt(0)%6]/12),h=f*k;tone(h,d,ty,v,q=='mare'?h*.8:h*1.06,0,null,q=='mare'||q=='bento')}
+const VOZ={nina:[470,'triangle',.11,.065],bento:[150,'sawtooth',.05,.09],dalva:[250,'square',.035,.07],mare:[205,'sine',.12,.22],lia:[415,'triangle',.11,.07],tito:[300,'triangle',.12,.065],caio:[215,'triangle',.14,.075]};
+function vozFala(q,l,i){if(i%2||!/[a-zà-ú0-9]/i.test(l))return;const[f,ty,v,d]=VOZ[q=='nina'?heroi():q]||VOZ.nina,k=2**([0,2,4,7,9,-3][l.toLowerCase().charCodeAt(0)%6]/12),h=f*k;tone(h,d,ty,v,q=='mare'?h*.8:h*1.06,0,null,q=='mare'||q=='bento')}
 const somMenu=()=>{$('bsom').setAttribute('aria-pressed',!sv.mute);$('bsom').setAttribute('aria-label',sv.mute?'Ligar o som':'Desligar o som')};
 $('bsom').addEventListener('click',()=>{sv.mute=!sv.mute;save();chaves();somMenu()});
 $('bsnd').addEventListener('click',somMenu);somMenu();

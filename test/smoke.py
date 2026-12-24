@@ -6,7 +6,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--allow-file-access-from-files']);pg=await b.new_page(viewport={'width':390,'height':760});er=[]
     pg.on('pageerror',lambda e:er.append(str(e)));await pg.route('**/*google*',lambda r:r.abort())
-    await pg.goto(URL);await pg.wait_for_function("typeof last!='undefined'&&last>0",timeout=12000);await pg.wait_for_timeout(300);await pg.click('#porta');await pg.click('#play');await pg.click('#ncomeca')
+    await pg.goto(URL);await pg.wait_for_function("typeof last!='undefined'&&last>0",timeout=12000);await pg.wait_for_timeout(300);await pg.click('#porta');await pg.click('#play');await pg.click('#ncomeca');await pg.click('#cvai');await pg.wait_for_timeout(150);await pg.click('#ppula')
     n=0
     while await pg.evaluate("falando") and n<20:n+=1;await pg.mouse.click(195,600);await pg.wait_for_timeout(500)
     await pg.wait_for_timeout(200);await pg.mouse.move(200,300);await pg.mouse.down();await pg.wait_for_timeout(1500)

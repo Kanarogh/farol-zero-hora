@@ -18,7 +18,8 @@ async def main():
     async def pronta(pg):await pg.wait_for_function("typeof last!='undefined'&&last>0&&!document.getElementById('carrega')",timeout=20000)
     async def joga(pg,q):
       await pg.tap('#porta');await pg.tap('#play')
-      if await pg.locator('#ncomeca').is_visible():await pg.tap('#ncomeca')
+      if await pg.locator('#ncomeca').is_visible():
+       await pg.tap('#ncomeca');await pg.tap('#cvai');await pg.wait_for_timeout(200);await pg.tap('#ppula')
       await pg.wait_for_timeout(300)
       if await pg.locator('#pula').is_visible():await pg.tap('#pula')
       await pg.wait_for_timeout(300);t=await pg.evaluate('g.t');await pg.mouse.move(120,300);await pg.mouse.down();await pg.wait_for_timeout(1500);await pg.mouse.up()

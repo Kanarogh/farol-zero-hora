@@ -4,7 +4,7 @@ Arte original, desenhada em SVG por `arte-fonte/*.mjs` (fontes prontos em `arte-
 `atlas.json` repete em JSON tudo o que está nesta tabela, para carregar direto no Flutter/Flame.
 
 ## Regras
-- WebP com transparência. 1 unidade do mundo = 3 px (mar, costa e cartaz: 2 px; retratos: 1 px; logo: 2,2 px).
+- WebP com transparência. 1 unidade do mundo = 3 px (mar, costa e cartaz: 2 px; varanda: 6 px; retratos: 1 px; logo: 2,2 px).
 - Animação: tira horizontal, quadros de mesma largura, da esquerda para a direita. Largura do quadro = largura do arquivo / quadros.
 - Âncora: ponto (x, y) do objeto no jogo, medido em unidades do mundo a partir do canto superior esquerdo do quadro.
 - Tudo olha para a direita; espelhe no eixo x para virar.
@@ -38,11 +38,13 @@ Arte original, desenhada em SVG por `arte-fonte/*.mjs` (fontes prontos em `arte-
 | sol | 1 | 54 x 54 | 27 / 27 | só no final, sem par |
 | nuvem-dia | 2 | 72 x 22 | 36 / 13 | final, sem par |
 | fundo-dia | 1 | 400 x 830 | 0 / 0 | nascer do sol, 2 px |
-| farol | 2 | 50 x 136 | 26 / 34 | 0 apagado, 1 aceso; âncora = centro da lente (180,505) |
+| farol | 2 | 50 x 136 | 26 / 34 | sem pessoa; 0 apagado, 1 aceso; âncora = centro da lente (180,505) |
+| varanda-nina, varanda-lia, varanda-tito, varanda-caio | 1 | 20 x 23 (6 px por unidade) | 26 / 10 | protagonista com lanterna e o trecho do corrimão; desenhe depois de `farol` e do clarão da lente (-luz com o farol aceso), na mesma âncora (180,505). No cartaz: escala 3,52 em (352,470) |
 | vila-e | 1 | 96 x 84 | 78 / 30 | âncora na doca (46,492) |
 | vila-d | 1 | 96 x 84 | 18 / 30 | âncora na doca (314,492) |
 | costa | 1 | 720 x 165 | 360 / 30 | âncora na lente do farol; espelhe para telas largas |
 | fundo | 1 | 400 x 830 | 0 / 0 | céu e mar; horizonte a 236 do topo (y=46 do mundo) |
-| cartaz | 1 | 480 x 1040 | 0 / 0 | abertura; lente em (352,470) |
-| ret-nina, ret-nina-seria, ret-bento, ret-dalva, ret-mare | 1 | 400 x 386 px | base | bustos dos diálogos |
+| cartaz | 1 | 480 x 1040 | 0 / 0 | abertura, sem pessoa; lente em (352,470) |
+| ret-nina, ret-lia, ret-tito, ret-caio (e cada um com `-seria`) | 1 | 400 x 386 px | base | protagonistas, sorrindo e sérios |
+| ret-bento, ret-dalva, ret-mare | 1 | 400 x 386 px | base | bustos dos diálogos |
 | logo | 1 | 446 x 262 | - | logotipo |

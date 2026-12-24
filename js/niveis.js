@@ -12,7 +12,7 @@ const NIGHTS=[
  // Sacada: o barco só anda enquanto você o acompanha com a luz.
  {id:'n1',cap:0,n:'Primeira luz',h:'Segure o dedo no mar e arraste. O barco só anda enquanto está iluminado.',oil:26,best:0.55,
   b:[[[190,120],[120,300],DL]],
-  antes:[{q:'dalva',t:'Então você é a neta do Bento. Bem-vinda. É meia-noite.'},{q:'nina',t:'Já era meia-noite quando acordei no cais. Faz horas.'},{q:'dalva',t:'Faz não. Esse é o problema.'},{q:'dalva',t:'Tem um barco parado lá fora. Aponta a luz nele e segura.'}],
+  antes:[{q:'dalva',t:'Então você é {a neta|o neto} do Bento. {Bem-vinda|Bem-vindo}. É meia-noite.'},{q:'nina',t:'Já era meia-noite quando acordei no cais. Faz horas.'},{q:'dalva',t:'Faz não. Esse é o problema.'},{q:'dalva',t:'Tem um barco parado lá fora. Aponta a luz nele e segura.'}],
   depois:[{q:'nina',t:'Ele andou! E o relógio da torre também.'},{q:'dalva',t:'Só enquanto teve luz. Agora parou tudo de novo. Menos a conta do óleo.'}]},
  // Sacada: um facho comprido e fino pega um barco; curto e largo pega os dois.
  {id:'n2',cap:0,n:'Dois rumos',h:'Dedo longe: luz fina e comprida. Dedo perto: luz larga e curta.',oil:40,best:0.44,
@@ -29,7 +29,7 @@ const NIGHTS=[
  // Sacada: cada barco tem a sua serpente; é preciso parar e planejar a ordem.
  {id:'n7',cap:0,n:'Ninho',h:'Duas serpentes, dois barcos. Solte o dedo e pense: parado, tudo congela.',oil:46,best:0.46,
   b:[[[50,100],[60,260],[110,390],DL],[[310,110],[230,220],[300,380],DR]],s:[[130,190],[300,270]],
-  antes:[{q:'mare',t:'Faroleira nova. A mesma luz de sempre.'},{q:'nina',t:'Quem falou?'},{q:'mare',t:'Quem está embaixo de tudo. Cuidado com o ninho. Ou não.'}],
+  antes:[{q:'mare',t:'{Faroleira nova|Faroleiro novo}. A mesma luz de sempre.'},{q:'nina',t:'Quem falou?'},{q:'mare',t:'Quem está embaixo de tudo. Cuidado com o ninho. Ou não.'}],
   depois:[{q:'nina',t:'Capitã, o mar falou comigo.'},{q:'dalva',t:'Não responde. Ela pega intimidade.'},{q:'bento',t:'0h00. Ouvi o apito ao norte. Ela vem chegando.'},{q:'nina',t:'Ela quem? E por que essa tinta ainda está molhada?'}]},
 
  // ===== CAPÍTULO 2: baleia, gelo, barril =====
@@ -40,7 +40,7 @@ const NIGHTS=[
  // Sacada: o gelo tapa a luz; é preciso empurrá-lo com o facho antes de seguir o barco.
  {id:'n5',cap:1,n:'Gelo à deriva',h:'O gelo faz sombra e prende quem está atrás. Ilumine o gelo para ele se mover.',oil:42,best:0.46,
   b:[[[80,110],[70,250],[110,370],DL],[[290,130],[230,270],[300,390],DR]],r:[[100,345,20,190,335],[250,350,18,165,365]],s:[[130,215]],
-  antes:[{q:'nina',t:'Gelo, nesta época do ano?'},{q:'dalva',t:'Que época, menina? É meia-noite.'}]},
+  antes:[{q:'nina',t:'Gelo, nesta época do ano?'},{q:'dalva',t:'Que época, {menina|menino}? É meia-noite.'}]},
  // Sacada: o gelo que prende um barco vira escudo do outro: ao sair da frente, faz sombra em cima da serpente.
  {id:'n14',cap:1,n:'Cobertor de sombra',h:'Serpente na sombra continua dormindo. Tire o gelo da frente de um barco e use-o para escondê-la.',oil:44,best:0.51,
   b:[[[261,103],[222,309],DR],[[60,190],[50,360],DL]],r:[[115,345,24,182,336]],s:[[180,215],[305,235]],
@@ -72,13 +72,13 @@ const NIGHTS=[
  // Sacada: gelo, baleia e fantasma juntos; cada um pede um uso diferente da luz.
  {id:'n9',cap:2,n:'Cemitério de navios',h:'Segure o fantasma, afaste a baleia, contorne o gelo. Uma coisa de cada vez.',oil:50,best:0.53,
   b:[[[70,120],[100,280],DL],[[280,95],[260,250],[300,400],DR]],g:[[180,82,11]],r:[[125,330,20,205,320]],w:[[262,235,120,215]],
-  antes:[{q:'nina',t:'Achei a lista da sua última viagem. Uma passageira só.'},{q:'dalva',t:'Cemitério de navios à frente. Conversa depois.'}],
-  depois:[{q:'nina',t:'A passageira sou eu. E o meu casaco ainda está molhado.'},{q:'dalva',t:'Casaco demora a secar quando a noite é a mesma.'},{q:'nina',t:'Capitã, onde está a sua balsa?'}]},
+  antes:[{q:'nina',t:'Achei a lista da sua última viagem. {Uma passageira|Um passageiro} só.'},{q:'dalva',t:'Cemitério de navios à frente. Conversa depois.'}],
+  depois:[{q:'nina',t:'{A passageira|O passageiro} sou eu. E o meu casaco ainda está molhado.'},{q:'dalva',t:'Casaco demora a secar quando a noite é a mesma.'},{q:'nina',t:'Capitã, onde está a sua balsa?'}]},
  // Sacada: um único bote, lento, com um fantasma na curva da rota; é preciso decidir onde congelá-lo.
  {id:'n18',cap:2,n:'O bote do Bento',h:'Fantasma congelado na rota vira parede. Deixe-o sair da curva no escuro e só então prenda-o na luz.',oil:42,best:0.55,v:[26],tb:['bote'],
   b:[[[230,95],[250,230],[120,300],DL]],g:[[185,260,14],[120,150,8]],l:[[245,310]],
-  antes:[{q:'nina',t:'Aquele é o bote do meu avô! Ele voltou!'},{q:'dalva',t:'Nina, espera.'},{q:'nina',t:'Esperar é só o que se faz aqui.'}],
-  depois:[{q:'nina',t:'Vazio. Só tem uma página do diário, arrancada.'},{q:'bento',t:'0h00. A onda está em cima da balsa. A Nina está a bordo. Apaguei o farol.'},{q:'nina',t:'Foi ele. Parou o mundo antes de a onda cair em mim.'},{q:'dalva',t:'E foi buscar a gente, de lampião na mão. O bote só levava dois. Ele me deu os remos.'}]},
+  antes:[{q:'nina',t:'Aquele é o bote do meu avô! Ele voltou!'},{q:'dalva',t:'{nome}, espera.'},{q:'nina',t:'Esperar é só o que se faz aqui.'}],
+  depois:[{q:'nina',t:'Vazio. Só tem uma página do diário, arrancada.'},{q:'bento',t:'0h00. A onda está em cima da balsa. {A|O} {nome} está a bordo. Apaguei o farol.'},{q:'nina',t:'Foi ele. Parou o mundo antes de a onda cair em mim.'},{q:'dalva',t:'E foi buscar a gente, de lampião na mão. O bote só levava dois. Ele me deu os remos.'}]},
 
  // ===== CAPÍTULO 4: tempestade e tudo junto =====
  // Sacada: o raio acorda o que você tomou cuidado para não acordar; conte o tempo.
@@ -97,7 +97,7 @@ const NIGHTS=[
  {id:'n20',cap:3,n:'Isca',h:'A serpente segue o barco mais próximo. Use a lancha para tirá-la da rota do cargueiro.',oil:46,best:0.47,v:[48,26],
   b:[[[190,225],[290,190],[325,370],DR],[[115,90],[125,300],DL]],s:[[120,205]],
   antes:[{q:'dalva',t:'Arrumei uma lancha. Vou passar na frente dela.'},{q:'nina',t:'A senhora vai de isca.'},{q:'dalva',t:'De capitã. Isca não reclama do serviço.'}],
-  depois:[{q:'nina',t:'A senhora voltou.'},{q:'dalva',t:'Esqueci o casaco.'},{q:'dalva',t:'Seu avô me deu os remos, Nina. Eu remei. Vai lá buscar aquele velho.'}]},
+  depois:[{q:'nina',t:'A senhora voltou.'},{q:'dalva',t:'Esqueci o casaco.'},{q:'dalva',t:'Seu avô me deu os remos, {nome}. Eu remei. Vai lá buscar aquele velho.'}]},
  // Sacada: a balsa passa entre duas serpentes, as pontas da onda; o vão só cabe um facho fino e bem mirado.
  {id:'n12',cap:3,n:'Zero hora',h:'Bento está na balsa, a mais lenta. Luz fina nela, escuro no resto. Solte o dedo e respire.',oil:48,best:0.48,storm:9,v:[26,34,34],tb:['balsa',null,null],
   b:[[[185,95],[180,250],[80,410],DL],[[45,190],[45,330],DL],[[325,170],[320,300],DR]],s:[[105,205],[255,205]],g:[[30,105,7]],w:[[300,300,190,290]],c:[[250,130]],l:[[150,330]],

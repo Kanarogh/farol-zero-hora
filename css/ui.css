@@ -138,3 +138,26 @@ body.conversa #hud,body.conversa #hint{visibility:hidden}
 
 #home .go small{color:#4a1508;font-size:15px;margin-top:3px}#nights h2 small{display:block;font:700 14px/1.2 var(--texto);letter-spacing:0;color:var(--ouro);margin-top:2px}
 #home .go{padding:9px 14px 10px;min-height:64px}@media(max-height:680px){#home .go{padding:5px 14px 7px;min-height:56px}}
+
+/* prólogo */
+#prologo{position:fixed;inset:0;z-index:6;background:#071c25;display:flex;flex-direction:column;cursor:pointer;touch-action:manipulation}
+#pcena{position:relative;inset:auto;flex:1 1 0;height:0;width:100%;min-height:0}#pcena.entra{animation:surge .7s ease-out}@keyframes surge{from{opacity:0}to{opacity:1}}
+#ppula{position:absolute;z-index:1;top:calc(8px + var(--topo));right:12px;background:#123f4bea;border:3px solid var(--tinta);font-size:20px;min-height:48px;padding:0 18px}
+#ppapel{flex:none;background:#fdf0cf;color:#33203a;border-top:4px solid var(--tinta);padding:18px max(22px,calc(50% - 230px)) calc(16px + var(--pe))}
+#ptxt{margin:0;font:500 21px/1.35 var(--texto);min-height:5.4em;white-space:pre-wrap}#ptxt span{opacity:0}
+#ppe{display:flex;justify-content:space-between;align-items:center;margin-top:10px}#ppe b{font:700 16px/1 var(--texto);color:#a8432e;opacity:0}#prologo.pronto #ppe b{opacity:1}
+#ppontos{display:flex;gap:7px}#ppontos i{width:10px;height:10px;border-radius:50%;background:#d9c08e}#ppontos i.on{background:#f0603a}
+@media(max-height:680px){#ptxt{font-size:19px}#ppapel{padding-top:13px}}
+
+/* personagem e nome */
+#perso{background:#06181ec8;z-index:4;overflow:auto}#perso .folha{margin:auto;gap:10px;flex:none;padding:18px 18px 12px}#perso .folha p{margin:0;font-size:17px;line-height:1.25}
+#herois{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#herois button{padding:4px 0 6px;background:#0f3640;border:3px solid var(--tinta);border-radius:14px;overflow:hidden;display:grid;gap:3px;justify-items:center;font:700 15px/1 var(--texto);letter-spacing:0;color:#b9d6d0}
+#herois img{width:100%;aspect-ratio:.86;object-fit:cover;object-position:50% 20%;display:block}#herois button[aria-pressed=true]{background:#ffd37a;color:#2a1604;box-shadow:0 0 0 3px #ffd37a}
+#perso label{font:700 16px/1 var(--texto);text-align:left;color:var(--ouro);margin-top:4px}
+#pnome{width:100%;height:52px;padding:0 14px;font:700 21px/1 var(--texto);color:#33203a;background:#fdf0cf;border:3px solid var(--tinta);border-radius:12px;user-select:text;-webkit-user-select:text;outline:0}#pnome:focus{box-shadow:0 0 0 3px #ffd37a}#pnome::placeholder{color:#8f7a68}
+#perso .go{font-size:23px}
+.abre img{position:absolute;right:58px;bottom:0;width:84px;height:auto;border-radius:0 0 8px 0;pointer-events:none}.abre{padding-right:146px!important}
+@media(max-width:380px){.abre img{width:70px}.abre{padding-right:130px!important}}
+@media(max-height:680px){#perso .folha{gap:7px}#herois{gap:6px}}
+@media(min-height:700px){#herois{grid-template-columns:repeat(2,minmax(0,1fr))}#herois button{padding:0 0 7px;font-size:17px}#herois img{aspect-ratio:1.32;object-position:50% 12%}}

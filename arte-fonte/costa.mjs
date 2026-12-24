@@ -4,8 +4,22 @@ export function ninaMini(x,y,s){return T(x,y,s,
  P([circ(-20,-44,17),circ(16,-46,17),circ(-24,-24,13),circ(-2,-60,18),circ(22,-28,12)],{f:'#4a2136',ow:4,s:[-4,-5],h:null})+P(circ(0,-37,19),{f:'#cf8a5c',ow:3,s:[-3,-4],h:null})+
  P('M-20,-46C-12,-60 14,-60 20,-46C8,-52 -8,-52 -20,-46Z',{f:'#f0603a',ow:3,s:null,h:null})+B(circ(-8,-37,3.2)+circ(7,-37,3.2),INK)+S('M-6,-29q6,5 11,0',INK,2.6)+
  S('M-22,0C-40,4 -52,-10 -54,-30',INK,15)+S('M-22,0C-40,4 -52,-10 -54,-30','#f6bd3a',9)+S('M-54,-34v12',INK,4)+P('M-66,-22h24l3,28h-30Z',{f:'#5b4a5c',ow:3,s:null,h:null})+GLOW(B('M-61,-17h14l3,18h-20Z','#ffe58f')))}
+/* a mesma pose da Nina para os outros netos: muda corpo, cabelo, chapéu e cor */
+function mini(x,y,s,o){return T(x,y,s,P('M-24,60L-20,30H20L24,60Z',{f:o.calca,ow:4,s:[-5,0],h:null})+(o.tras||'')+P(o.corpo||'M-30,36C-32,0 -20,-20 0,-20C20,-20 32,0 30,36C10,44 -10,44 -30,36Z',{f:o.capa,ow:4,s:[-6,-6],in:o.detalhe||''})+P(circ(0,-37,19,o.alto||19),{f:o.pele,ow:3,s:[-3,-4],h:null,in:o.rosto||''})+B(circ(-8,-37,3.2)+circ(7,-37,3.2),INK)+S('M-6,-29q6,5 11,0',INK,2.6)+(o.frente||'')+
+ S('M-22,0C-40,4 -52,-10 -54,-30',INK,15)+S('M-22,0C-40,4 -52,-10 -54,-30',o.manga||o.capa,9)+S('M-54,-34v12',INK,4)+P('M-66,-22h24l3,28h-30Z',{f:'#5b4a5c',ow:3,s:null,h:null})+GLOW(B('M-61,-17h14l3,18h-20Z','#ffe58f')))}
+export const MINI={nina:ninaMini,
+ lia:(x,y,s)=>mini(x,y,s,{calca:'#5a3350',capa:'#2a9c93',pele:'#85503a',tras:P([circ(-1,-72,15,13),...[0,1,2,3,4].flatMap(i=>[circ(-21-i*1.4,-34+i*12,7),circ(21+i*1.4,-34+i*12,7)])],{f:'#2b1a2e',ow:4,s:[-3,-4],h:null}),
+  frente:P('M-20,-36C-22,-62 22,-62 20,-36C12,-50 -12,-50 -20,-36Z',{f:'#2b1a2e',ow:3,s:null,h:null})+P('M-9,-62h18v6h-18Z',{f:'#ffcf6a',ow:2,s:null,h:null})+P('M-20,-20C-8,-14 8,-14 20,-20C24,-8 14,-2 0,-2C-14,-2 -24,-8 -20,-20ZM4,-4h14l2,26h-14Z',{f:'#f0603a',ow:3,s:[-3,-4],h:null})}),
+ tito:(x,y,s)=>mini(x,y,s,{calca:'#c9601e',capa:'#f3e6c6',pele:'#e8b08a',alto:21,corpo:'M-25,36C-27,0 -18,-20 0,-20C18,-20 27,0 25,36C10,44 -10,44 -25,36Z',detalhe:B('M-30,14H30V50H-30ZM-17,-24h8V20h-8ZM9,-24h8V20h-8Z','#e8792c'),
+  tras:P('M-18,-52L-30,-30L-22,-32L-24,-20L-10,-26H12L25,-20L22,-32L30,-30L18,-52Z',{f:'#a4502a',ow:4,s:null,h:null}),
+  frente:P('M-20,-50C-22,-78 6,-84 24,-72C38,-64 38,-52 28,-56C22,-58 20,-54 20,-50Z',{f:'#4a76b4',ow:4,s:[-4,-5]})+P('M-22,-56H22V-45H-22Z',{f:'#f0a03a',ow:3,s:null,h:[2,2]})}),
+ caio:(x,y,s)=>mini(x,y,s,{calca:'#3a3550',capa:'#3f8a5c',pele:'#b0744a',corpo:'M-36,36C-39,2 -26,-19 0,-20C26,-19 39,2 36,36C12,44 -12,44 -36,36Z',detalhe:B('M-9,-24L0,40L9,-24Z','#fdf0cf')+B('M-40,18H-10V25H-40ZM10,18H40V25H10Z','#ffd35e'),
+  rosto:B('M-20,-33C-10,-22 10,-22 20,-33V-14H-20Z','#2a1220',.4),frente:P([circ(-15,-52,9),circ(-5,-58,10),circ(7,-58,10),circ(16,-51,8),circ(0,-50,8)],{f:'#2a1a22',ow:4,s:null,h:[2,3]})+P('M-15,-20C-6,-14 6,-14 15,-20C16,-10 8,-8 2,-6L0,4L-5,-6C-12,-8 -16,-12 -15,-20Z',{f:'#c8402f',ow:3,s:null,h:null})})};
+const grade=d=>S(d,INK,8)+S(d,'#ffcf6a',3.6);
+/* pessoa na varanda, no mesmo lugar do farol, com o trecho do corrimão por cima */
+export const varanda=id=>`<clipPath id="chao"><path d="M-400,-400H400V90H-400Z"/></clipPath><g clip-path="url(#chao)">${MINI[id](-116,34,.98)}</g>`+grade('M-146,14V90M-112,14V90M-146,14H-76M-146,52H-76');
 /* farol: origem = centro da lente (180,505 no mundo) */
-export function farol(on,sem){const tw=y=>94+(y-110)*.095;let tij='';const r=rnd(4);
+export function farol(on){const tw=y=>94+(y-110)*.095;let tij='';const r=rnd(4);
  for(let y=130;y<760;y+=22)for(let k=0;k<3;k++)if(r()>.45)tij+=`M${-tw(y)+20+r()*tw(y)*1.5},${y}h${16+r()*14}`;
  const faixa=(a,b)=>`M${-tw(a)-6},${a}Q0,${a+26} ${tw(a)+6},${a}L${tw(b)+6},${b}Q0,${b+26} ${-tw(b)-6},${b}Z`;
  const corpo=`M-94,104L94,104L${tw(760)},760Q0,800 ${-tw(760)},760Z`;
@@ -19,7 +33,6 @@ export function farol(on,sem){const tw=y=>94+(y-110)*.095;let tij='';const r=rnd
  S('M-78,-86V80M-28,-86V80M28,-86V80M78,-86V80M-78,-4H78',INK,7)+S('M-78,-86V80M78,-86V80','#2a7f86',3)+
  P('M-108,-82C-100,-134 -56,-178 0,-184C56,-178 100,-134 108,-82Z',{f:'#ee5a34',ow:7,s:[-22,-14],in:S('M-50,-84C-44,-130 -22,-168 0,-184M50,-84C44,-130 22,-168 0,-184M0,-84V-184','#a8301f',5)})+P('M-118,-92H118V-74H-118Z',{f:'#2a7f86',ow:5,s:[-6,-6]})+
  P(circ(0,-194,15),{f:'#ffcf6a',ow:5,s:[-4,-4]})+S('M0,-208V-262',INK,7)+P('M-46,-246H30V-262L60,-239L30,-216V-232H-46Z',{f:'#ffcf6a',ow:4,s:null,h:null})+
- (sem?'':ninaMini(-116,34,.98))+
  S('M-146,14V94M-112,14V94M112,14V94M146,14V94M-146,14H-76M76,14H146M-146,52H-76M76,52H146',INK,8)+S('M-146,14V94M-112,14V94M112,14V94M146,14V94M-146,14H-76M76,14H146M-146,52H-76M76,52H146','#ffcf6a',3.6)+P('M-156,86H156V104H-156Z',{f:'#fdf0d3',ow:5,s:[-6,-6]})}
 const mato=(x,y,s,c='#2f7d5b')=>T(x,y,s,P('M-40,10C-50,-10 -34,-14 -30,-34C-22,-22 -18,-24 -10,-50C0,-30 4,-28 14,-42C18,-24 26,-24 40,-26C32,-10 44,-4 40,10Z',{f:c,ow:4,s:[-5,-6]}));
 const pedra=(x,y,s,c='#6f5a78',v=0)=>T(x,y,s,P(v?'M-70,40L-60,-10L-20,-44L26,-34L64,2L76,40Z':'M-60,40L-66,4L-34,-30L18,-26L56,8L60,40Z',{f:c,ow:5/Math.abs(s),s:[-12,-14],in:B(v?'M-60,-10L-20,-44L26,-34L6,-6L-30,4Z':'M-66,4L-34,-30L18,-26L0,-2L-36,8Z','#a48aa0',.8)+S(v?'M6,-6L18,40M-30,4L-36,40':'M0,-2L14,40','#3b2550',4,.6)}));
