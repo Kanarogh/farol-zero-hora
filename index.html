@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Farol Zero Hora</title>
+<meta name="description" content="Você controla a luz de um farol, e o tempo só passa onde ela bate. Leve os barcos ao porto sem acordar o que dorme no mar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c2a33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Farol Zero Hora">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Farol Zero Hora">
+<meta property="og:description" content="Você controla a luz de um farol, e o tempo só passa onde ela bate. Leve os barcos ao porto sem acordar o que dorme no mar.">
+<meta property="og:url" content="https://kanarogh.github.io/farol-zero-hora/">
+<meta property="og:image" content="https://kanarogh.github.io/farol-zero-hora/icones/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<script src="js/offline.js"></script>
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body>
+<!-- ícones desenhados para o jogo -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-luz" viewBox="0 0 24 24"><path d="M9 3.5h6M12 1.2v2.3M7 6.5l1.4-3h7.2l1.4 3zM6.2 20.500h11.6M8 6.5L6.800 20.500M16 6.500l1.200 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="chama" d="M12 8.600c2.300 2.700 3.300 4.300 3.300 6.200a3.300 3.300 0 0 1-6.600 0c0-1.900 1-3.500 3.300-6.200z" fill="currentColor"/></symbol>
+  <symbol id="i-barco" viewBox="0 0 28 24"><path d="M12.500 1.500v13h-9c4.500-3 7.500-7.500 9-13zM15 4.500c3.500 2.500 6 6 7 10h-7z"/><path d="M1.500 16.500h25c-1.200 3.600-3 5.800-5 6.500h-15c-2.500-.8-4.200-3-5-6.500z"/></symbol>
+  <symbol id="i-boia" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 6.800a4.200 4.200 0 1 1 0 8.400 4.200 4.200 0 0 1 0-8.400z"/><path d="M4 4l4.600 4.600M20 4l-4.600 4.600M4 20l4.600-4.600M20 20l-4.600-4.600" stroke="#0a232c" stroke-width="2.600"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="4.500" y="10.500" width="15" height="11" rx="2.500" fill="currentColor"/></symbol>
+  <symbol id="i-raio" viewBox="0 0 24 24"><path d="M14 1.500L5 13.500h5.500L9 22.500l10-13h-6z" fill="currentColor"/></symbol>
+  <symbol id="i-som" viewBox="0 0 24 24"><path d="M3.500 9.500v5h3.800l5.200 4.500V5L7.300 9.500z" fill="currentColor"/><path class="ligado" d="M15.800 9a4.500 4.500 0 0 1 0 6M18.500 6.300a8.500 8.500 0 0 1 0 11.400" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-vib" viewBox="0 0 24 24"><rect x="7.500" y="3" width="9" height="18" rx="2.200" fill="none" stroke="currentColor" stroke-width="2.200"/><path class="ligado" d="M4 8v8M1.500 10v4M20 8v8M22.500 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<canvas id="sea" aria-label="Mar visto do farol. Segure e arraste para iluminar."></canvas>
+
+<div id="hud" hidden>
+  <button id="bpausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="oil" role="img" aria-label="Óleo do farol"><svg class="lamp" aria-hidden="true"><use href="#i-luz"/></svg><div class="tanque"><b id="fill"></b><i></i><i></i><i></i></div></div>
+  <div id="frota" aria-hidden="true"></div>
+  <span id="count" class="so-leitor"></span>
+  <div id="trov" hidden aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle id="trovArco" cx="22" cy="22" r="18" pathLength="100"/></svg><svg class="r"><use href="#i-raio"/></svg></div>
+</div>
+<div id="hint" aria-live="polite"></div>
+
+<section id="home" class="scr">
+  <button id="bsom"><svg><use href="#i-som"/></svg></button>
+  <h1><img src="assets/logo.webp" alt="Farol Zero Hora" width="446" height="262"></h1>
+  <p>O tempo só passa onde a sua luz bate.</p>
+  <button id="porta"><span>Toque para acender o farol</span></button>
+  <nav><button class="go" id="play">Jogar</button><div class="dupla" id="linhajogos" hidden><button class="alt" id="bnovo">Novo jogo</button><button class="alt" id="bsalvos">Jogos salvos</button></div><div class="dupla"><button class="alt" id="tonights">Carta das noites</button><button class="alt" id="endless">Noite sem fim</button></div></nav>
+</section>
+
+<section id="novo" class="scr" hidden role="dialog" aria-label="Novo jogo"><div class="folha"><h2>Novo jogo</h2><p id="ntxt"></p>
+  <div class="dif" id="ndif" role="group" aria-label="Dificuldade do novo jogo"><button>Fácil</button><button>Médio</button><button>Difícil</button></div><p id="ndesc"></p>
+  <button class="go" id="ncomeca">Começar</button><button class="fio" id="nvolta">Voltar</button></div></section>
+<section id="salvos" class="scr" hidden><header><button id="sback" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Jogos salvos</h2></header><div id="lista"></div></section>
+<section id="nights" class="scr" hidden>
+  <header><button id="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Carta das noites<small id="cdif"></small></h2><span id="total"></span></header>
+  <div id="rolo"><div id="grid"></div></div>
+</section>
+
+<section id="end" class="scr" hidden><div id="card"><img id="eret" alt=""><h2 id="et"></h2><div class="luzes" id="es"></div><p id="ep"></p><div id="eo"><span>Óleo que sobrou</span><i><b></b></i></div><p id="ed"></p><div class="b"><button class="go" id="e1"></button><button class="alt" id="e2">Menu</button></div></div></section>
+
+<section id="pausa" class="scr" hidden role="dialog" aria-label="Jogo pausado"><div class="folha"><h2>Pausa</h2><p id="pnoite"></p>
+  <button class="go" id="bcont">Continuar</button><button class="alt" id="bretry">Recomeçar a noite</button>
+  <div class="dupla"><button class="chave" id="bsnd"><svg><use href="#i-som"/></svg><span>Som</span></button><button class="chave" id="bvib"><svg><use href="#i-vib"/></svg><span>Vibração</span></button></div>
+  <button class="fio" id="bmapa">Carta das noites</button><button class="fio" id="bmenu">Sair para o menu</button></div></section>
+
+<section id="fala" hidden role="dialog" aria-label="Conversa"><button id="pula">Pular</button><div id="falaq"><img id="fret" alt=""><div id="balao"><b id="fnome"></b><p id="ftxt"></p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 8 7-8z"/></svg></div></div></section>
+
+<div id="carrega"><img src="assets/logo.webp" alt="Farol Zero Hora" width="446" height="262"><div class="barra"><b id="cbar"></b></div><span>Acendendo o farol</span></div>
+
+<script src="js/sim.js"></script>
+<script src="js/niveis.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/efeitos.js"></script>
+<script src="js/telas.js"></script>
+<script src="js/jogo.js"></script>
+<script src="js/trilha.js"></script>
+</body>
+</html>

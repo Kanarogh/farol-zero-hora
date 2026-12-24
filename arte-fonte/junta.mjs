@@ -1,0 +1,2 @@
+import{createRequire}from'module';const sharp=createRequire(import.meta.url)('sharp');const[,,o,h,...f]=process.argv;
+const b=await Promise.all(f.map(x=>sharp(x).resize({height:+h}).toBuffer({resolveWithObject:true})));let x=0;const c=b.map(q=>{const r={input:q.data,left:x,top:0};x+=q.info.width+8;return r});await sharp({create:{width:x,height:+h,channels:3,background:'#fff'}}).composite(c).png().toFile(o);

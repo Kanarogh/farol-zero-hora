@@ -1,0 +1,20 @@
+{
+  "id": "/farol-zero-hora/",
+  "name": "Farol Zero Hora",
+  "short_name": "Farol Zero Hora",
+  "description": "Você controla a luz de um farol, e o tempo só passa onde ela bate.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c2a33",
+  "theme_color": "#0c2a33",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
