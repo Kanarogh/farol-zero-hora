@@ -1,10 +1,10 @@
 // Prólogo: quem é a gente e como chegou, antes da noite 1. Quatro cenas montadas com os mesmos assets do jogo.
 // Textos sem gênero: servem para qualquer protagonista. Não contam nada que a história só revela depois.
 const PROLOGO=[
- {c:'carta',t:'Bento, seu avô, cuida sozinho do farol de uma ilha pequena. Na última carta, veio o convite de sempre.'},
- {c:'mar',t:'Você atravessou o mar de noite para passar uns dias com ele. Da viagem, só lembra do farol brilhando ao longe. Depois, nada.'},
- {c:'cais',t:'Acordou no cais da ilha, com o casaco encharcado e sem saber como chegou ali. O relógio da torre marca meia-noite.'},
- {c:'farol',t:'O farol está vazio, a lâmpada está apagada e ninguém viu o Bento. Enquanto ele não aparece, quem cuida da luz é você.'}];
+ {c:'carta',t:'Bento, seu avô, cuida sozinho do farol de uma ilha no meio do nada. Ele te convidou por carta. Telefone, diz ele, é moda passageira.'},
+ {c:'mar',t:'E você foi. Atravessou o mar de noite e só lembra do farol brilhando ao longe. Em que barco? Boa pergunta.'},
+ {c:'cais',t:'Acordou no cais da ilha, com o casaco pingando e nenhuma explicação. O relógio da torre marca meia-noite. Pelo menos ele funciona.'},
+ {c:'farol',t:'No farol, luz apagada e nem sinal do Bento. Só um café ainda quente na mesa. Alguém vai ter que cuidar da lâmpada. Adivinha quem.'}];
 let prologando=null;
 const RP={};function foto(n){if(!(n in RP)){RP[n]=null;const i=new Image();i.onload=()=>RP[n]=i;i.src=`assets/${n}.webp`}return RP[n]}
 const retratoP=()=>foto('ret-'+heroi()+'-seria');
@@ -15,7 +15,7 @@ const CENAS={
  carta(q,t){q.fillStyle='#3a2230';q.fillRect(-500,-160,1360,760);q.strokeStyle='#2c1826';q.lineWidth=3;for(let y=-90;y<560;y+=62){q.beginPath();q.moveTo(-500,y-5);q.lineTo(860,y+9);q.stroke()}
   const L=q.createRadialGradient(180,170,20,180,170,270);L.addColorStop(0,`rgba(255,205,120,${.42+.03*Math.sin(t*5)})`);L.addColorStop(1,'rgba(255,190,100,0)');q.fillStyle=L;q.fillRect(-500,-160,1360,760);
   q.save();q.translate(104,128);q.rotate(-.1);q.fillStyle='#1d0f1a66';q.fillRect(-67,-82,142,176);q.fillStyle='#fdf6e2';q.fillRect(-72,-88,142,176);q.fillStyle='#1c5560';q.fillRect(-62,-78,122,124);const b=foto('ret-bento');if(b)q.drawImage(b,-62,-72,122,118);q.fillStyle='#5a3340';q.font='italic 700 17px "Alegreya Sans",system-ui,sans-serif';q.textAlign='center';q.fillText('Vô Bento',0,73);q.restore();
-  q.save();q.translate(224,284);q.rotate(.06);q.fillStyle='#1d0f1a66';q.fillRect(-95,-70,200,160);q.fillStyle='#fdf0cf';q.beginPath();q.moveTo(-100,-78);q.lineTo(98,-76);q.lineTo(100,82);q.lineTo(-98,80);q.fill();q.strokeStyle='#d9c08e';q.lineWidth=1.2;q.beginPath();q.moveTo(-100,20);q.lineTo(99,21);q.stroke();q.fillStyle='#4a2c3a';q.textAlign='left';q.font='italic 700 21px "Alegreya Sans",system-ui,sans-serif';[nomeDoJogo()+',','venha passar uns dias.','Traga casaco.'].forEach((s,i)=>q.fillText(s,-84,-48+i*27,172));q.font='italic 700 18px "Alegreya Sans",system-ui,sans-serif';q.fillText('Seu avô, Bento',-40,58,126);q.restore()},
+  q.save();q.translate(224,284);q.rotate(.06);q.fillStyle='#1d0f1a66';q.fillRect(-95,-70,200,160);q.fillStyle='#fdf0cf';q.beginPath();q.moveTo(-100,-78);q.lineTo(98,-76);q.lineTo(100,82);q.lineTo(-98,80);q.fill();q.strokeStyle='#d9c08e';q.lineWidth=1.2;q.beginPath();q.moveTo(-100,20);q.lineTo(99,21);q.stroke();q.fillStyle='#4a2c3a';q.textAlign='left';q.font='italic 700 21px "Alegreya Sans",system-ui,sans-serif';[nomeDoJogo()+',','aqui é sossegado.','Traga casaco.'].forEach((s,i)=>q.fillText(s,-84,-48+i*27,172));q.font='italic 700 18px "Alegreya Sans",system-ui,sans-serif';q.fillText('Seu avô, Bento',-40,58,126);q.restore()},
  mar(q,t){CENAS.fundo(q);sp('lua',0,70,70,1,1.5,0,q);const a=Math.PI+.34*Math.sin(t*.45)-.1,X=292,Y=170;
   CENAS.agua(q,232,t);const G=q.createRadialGradient(X,Y,4,X,Y,330);G.addColorStop(0,'#fff3bde0');G.addColorStop(.4,'#8fe0c266');G.addColorStop(1,'#8fe0c200');q.fillStyle=G;q.beginPath();q.moveTo(X,Y);q.arc(X,Y,330,a-.13,a+.13);q.fill();
   q.fillStyle='#0b262e';q.beginPath();q.moveTo(212,240);q.quadraticCurveTo(250,214,300,216);q.quadraticCurveTo(350,214,420,240);q.fill();sp('farol-luz',1,X,Y,1,.62,0,q);

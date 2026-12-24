@@ -161,3 +161,4 @@ body.conversa #hud,body.conversa #hint{visibility:hidden}
 @media(max-width:380px){.abre img{width:70px}.abre{padding-right:130px!important}}
 @media(max-height:680px){#perso .folha{gap:7px}#herois{gap:6px}}
 @media(min-height:700px){#herois{grid-template-columns:repeat(2,minmax(0,1fr))}#herois button{padding:0 0 7px;font-size:17px}#herois img{aspect-ratio:1.32;object-position:50% 12%}}
+.abre{position:relative}

@@ -46,52 +46,42 @@ globalThis.proximaNoite=i=>i+1<NIGHTS.length&&liberada(i+1)?i+1:nextNight();
 function vibra(ms){if(sv.semVib||!navigator.vibrate)return;try{navigator.vibrate(ms)}catch(e){}}
 
 /* ---------- som ----------
-   efeitos -> mestre -> compressor. O que pertence ao tempo do mundo (mar, música, rangidos) passa
-   pelo canal `tempo`, que só abre enquanto a luz está acesa: apagou, a música desafina e para. */
-let ac,mestre,efx,tempo,filtro,marG,eco,ruido,pads=[],musT=0,musNota=.6,musAcorde=0,musI=4,rangeEm=2,ambOn=false;
-const ACORDES=[[73.42,110,174.61],[58.27,116.54,174.61],[65.41,98,164.81],[55,110,164.81]]; // Rém, Sib, Dó, Lám(vazio)
-const ESCALA=[220,261.63,293.66,349.23,392,440,523.25,587.33,698.46];
+   efeitos -> mestre -> compressor. Mar e música tocam contínuos: a luz não mexe neles.
+   A música e o som dos barcos andando ficam em trilha.js. */
+let ac,mestre,efx,eco,ruido,mudo=false;
 function audio(){
  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){ac=null;return}
   const G=(v,d)=>{const n=ac.createGain();n.gain.value=v;n.connect(d);return n};
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=8;comp.attack.value=.004;comp.release.value=.2;comp.connect(ac.destination);
-  mestre=G(sv.mute?0:.8,comp);efx=G(1,mestre);
-  filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=200;filtro.connect(mestre);tempo=G(0,filtro);
+  mudo=sv.mute;mestre=G(mudo?0:.8,comp);efx=G(1,mestre);
   eco=G(.3,mestre);const at=ac.createDelay(1),fb=ac.createGain();at.delayTime.value=.31;fb.gain.value=.38;const ent=ac.createGain();ent.connect(at);at.connect(fb).connect(at);at.connect(eco);eco=ent;
   ruido=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const d=ruido.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=v*.97+(Math.random()*2-1)*.03;d[i]=v*6}
   const f=ac.sampleRate/4|0;for(let i=0;i<f;i++){const k=i/f;d[i]=d[i]*k+d[d.length-f+i]*(1-k)} // emenda sem estalo
-  const s=ac.createBufferSource();s.buffer=ruido;s.loop=true;s.loopEnd=(d.length-f)/ac.sampleRate;marG=G(.12,tempo);s.connect(marG);s.start();
-  pads=ACORDES[0].map((fr,i)=>{const o=ac.createOscillator();o.type=i?'triangle':'sine';o.frequency.value=fr;o.detune.value=-400;o.connect(G(0,tempo));o.start();return o})}
+  const s=ac.createBufferSource();s.buffer=ruido;s.loop=true;s.loopEnd=(d.length-f)/ac.sampleRate;
+  const alto=ac.createBiquadFilter(),mar=G(.08,mestre),onda=ac.createOscillator();alto.type='highpass';alto.frequency.value=160;s.connect(alto).connect(mar);s.start();
+  onda.frequency.value=.09;onda.connect(G(.02,mar.gain));onda.start()} // o mar respira devagar
  if(ac.state!='running')ac.resume?.().catch(()=>{})}
-// liga e desliga o tempo sonoro; é chamada a cada quadro pelo laço e também por telas.js
-function amb(on,vol=1){if(!ac)return;const t=ac.currentTime;mestre.gain.setTargetAtTime(sv.mute?0:.8,t,.02);
- if(on===ambOn&&on!==true)return;tempo.gain.setTargetAtTime(on?vol:0,t,on?.06:.09);
- if(on!==ambOn){ambOn=on;filtro.frequency.setTargetAtTime(on?2600:160,t,on?.08:.07);for(const p of pads)p.detune.setTargetAtTime(on?0:-400,t,on?.05:.12)}}
+// acompanha o botão de som; é chamada a cada quadro pelo laço e também por telas.js
+function amb(){if(!ac||mudo===sv.mute)return;mudo=sv.mute;mestre.gain.setTargetAtTime(mudo?0:.8,ac.currentTime,.02)}
 function tone(f,d,ty='sine',v=.16,to,at=0,bus,wet){if(!ac||sv.mute||ac.state=='suspended')return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.02,d*.2));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus||efx);if(wet)g.connect(eco);o.start(t);o.stop(t+d+.05);return o}
 function chiado(d,v,tipo,f,f2,at=0,ataque=.02,bus){if(!ac||sv.mute||ac.state=='suspended')return;const t=ac.currentTime+at,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=ruido;q.type=tipo;q.Q.value=tipo=='bandpass'?1.4:.7;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+ataque);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q).connect(g).connect(bus||efx);s.start(t,Math.random()*2);s.stop(t+d+.05)}
 const sino=(f,v,at=0)=>[[1,1,1.9],[2.02,.45,1.2],[2.76,.32,.8],[5.4,.12,.35]].forEach(([k,a,d])=>tone(f*k,d,'sine',v*a,0,at,null,k<2.1));
 const quando={};const pode=(k,ms)=>{const n=performance.now();if(n-(quando[k]||-1e9)<ms)return false;quando[k]=n;return true};
+const noTom=()=>typeof afina=='function'?afina():1;
 const sfx={
- toque(){if(pode('toque',90))tone(420,.09,'triangle',.07,300)},
- dock(){sino(587.33,.24);sino(587.33,.15,.34)},
- can(){tone(392,.16,'triangle',.24,523);tone(784,.3,'sine',.18,0,.12,null,1)},
+ toque(){if(pode('toque',90))tone(420,.09,'triangle',.05,300)},
+ dock(){const f=587.33*noTom();sino(f,.17);sino(f,.11,.34)},
+ can(){const k=noTom();tone(392*k,.16,'triangle',.17,523*k);tone(784*k,.3,'sine',.13,0,.12,null,1)},
  wake(k){if(!pode('w'+k,k=='w'?2600:700))return;
-  if(k=='w'){for(const[f,to,at,d]of[[140,235,0,1.1],[232,150,1,1.3]]){const o=tone(f,d,'sine',.17,to,at,null,1);tone(f*2.01,d,'sine',.045,to*2.01,at,null,1);if(o){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5;lg.gain.value=5;l.connect(lg).connect(o.frequency);l.start();l.stop(ac.currentTime+at+d)}}}
-  else{chiado(.5,1.3,'bandpass',2400,900,0,.09);tone(150,.55,'sawtooth',.07,96)}},
- sink(){for(const f of[87.31,110.5]){tone(f,1.5,'sawtooth',.1,f*.93);tone(f*2,1.3,'triangle',.08,f*1.86)}chiado(1.1,.34,'lowpass',900,140,.1,.08)},
- bolt(){chiado(.12,.5,'highpass',900,500,0,.004);chiado(2,.6,'lowpass',520,60,.05,.03);tone(52,1.4,'sine',.22,30,.04)},
- dry(){tone(330,.9,'triangle',.22,80);chiado(.5,.5,'highpass',1500,700)},
- bonus(){[587,880].forEach((f,i)=>tone(f,.22,'triangle',.14,0,.5+i*.09))},
- range(){const f=95+Math.random()*50;for(let i=0;i<4;i++)tone(f*(1+i*.07),.11,'sawtooth',.028,f*(1.12+i*.07),i*.085,tempo)},
- win(){[293.66,440,587.33,698.46,880].forEach((f,i)=>tone(f,1.3,'triangle',.14,0,i*.14,null,1))}};
-// avança a música pelo tempo do MUNDO (só é chamada com a luz acesa)
-function musica(dt){if(!ac||sv.mute)return;musT+=dt;marG.gain.value=.11+.045*Math.sin(musT*.9)+.02*Math.sin(musT*.37);
- const a=Math.floor(musT/7)%4;if(a!=musAcorde){musAcorde=a;pads.forEach((p,i)=>p.frequency.setTargetAtTime(ACORDES[a][i],ac.currentTime,.25))}
- if(musT>=musNota){musNota=musT+.58;const perigo=mode=='play'&&g.mons.some(m=>m.k=='s'&&m.lit&&m.alerta>=1);
-  if(perigo){tone(58,.2,'sine',.2,44,0,tempo);tone(58,.16,'sine',.12,44,.17,tempo)}}
- if(musT>=rangeEm){rangeEm=musT+3.5+Math.random()*4;if(mode=='play'&&g.boats.some(o=>o.lit&&!o.done&&!o.sunk))sfx.range()}}
+  if(k=='w'){for(const[f,to,at,d]of[[140,235,0,1.1],[232,150,1,1.3]]){const o=tone(f,d,'sine',.15,to,at,null,1);tone(f*2.01,d,'sine',.045,to*2.01,at,null,1);if(o){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5;lg.gain.value=5;l.connect(lg).connect(o.frequency);l.start();l.stop(ac.currentTime+at+d)}}}
+  else{chiado(.5,.85,'bandpass',2100,900,0,.09);tone(150,.55,'sawtooth',.05,96)}},
+ sink(){for(const f of[87.31,110.5]){tone(f,1.5,'sawtooth',.06,f*.93);tone(f*2,1.3,'triangle',.07,f*1.86)}chiado(1.1,.27,'lowpass',900,140,.1,.08)},
+ bolt(){chiado(.12,.28,'highpass',900,500,0,.006);chiado(2,.5,'lowpass',520,60,.05,.03);tone(52,1.4,'sine',.18,30,.04)},
+ dry(){tone(330,.9,'triangle',.15,80);chiado(.5,.3,'highpass',1500,700)},
+ bonus(){const k=noTom();[587.33,880].forEach((f,i)=>tone(f*k,.22,'triangle',.11,0,.5+i*.09))},
+ win(){const k=noTom();[293.66,440,587.33,659.26,880].forEach((f,i)=>tone(f*k,1.3,'triangle',.11,0,i*.14,null,1))}}; // Ré, Lá e Mi: combina com o fim de todas as trilhas
 
 /* ---------- estado ---------- */
 let mode='home',night=0,g,beam=null,aim=null,over=0,dawn=0,parts=[],shake=0,W,H,S,OX,OY,x0,x1,y0,clock=0,waves=[],rain=[],lives=3,
@@ -113,7 +103,7 @@ function start(i,retoma){aim=null;if(i>=NIGHTS.length)i=-1;night=i;mode='play';p
  const N=NIGHTS[i];const J=N&&jogo(),M=retoma&&J&&J.meio&&J.meio.n==i&&J.meio.g;if(J){if(!M)delete J.meio;J.t=Date.now();save()}g=M||(N?mkGame(N,sv.dif):mkSemFim(undefined,sv.dif));lives=N?3:g.vidas;show('');$('hint').style.opacity=0;hud();
  const run=g,id=idNoite(i),comeca=()=>{if(g!==run||mode!='play')return;if(N&&!jogo().visto[id]){jogo().visto[id]=1;save()}
   if(typeof tituloNoite=='function')tituloNoite(N?`Noite ${i+1}`:'Noite sem fim',N?N.n:DIF[sv.dif].n);
-  N?avisa(`Noite ${i+1}: ${N.n}`,N.h):avisa('Noite sem fim','Cada barco salvo devolve óleo. Três seguidos dão um bônus. Você tem três vidas.',4)};
+  N?avisa(`Noite ${i+1}: ${N.n}`,N.h):avisa('Noite sem fim','Cada barco salvo devolve óleo, e três seguidos dão bônus. Você tem três vidas. A Maré tem todas.',4)};
  if(!N||jogo().visto[id])return comeca();
  const fala=()=>{if(g===run&&mode=='play')falar(N.antes,comeca)};
  if(i==0&&typeof prologo=='function'){falando=true;$('hud').hidden=true;prologo(()=>{falando=false;$('hud').hidden=false;fala()})}else fala()}
@@ -131,7 +121,7 @@ function finish(win,why,k){if(over)return;over=win?1:2;let s=0;const run=g,N=NIG
    dedo (e o alcance passa mais 42), então o alvo aparece acima da ponta e não embaixo dela. */
 let pid=null,fil=null,luz=0,soltando=false,alem=0;const ALEM=14,TOQUE_MIN=.09;
 const pos=e=>({x:Math.max(x0-20,Math.min(x1+20,(e.clientX-OX)/S)),y:Math.max(y0-20,Math.min(660,(e.clientY-OY)/S))});
-function apaga(){if(aim)guardaMeio();pid=null;aim=fil=mira=null;soltando=false;luz=0;if(mode=='play')beam=null;amb(false)}
+function apaga(){if(aim)guardaMeio();pid=null;aim=fil=mira=null;soltando=false;luz=0;if(mode=='play')beam=null}
 function miraLuz(dt){
  if(!fil)fil={x:aim.x,y:aim.y,v:0};
  else{const dx=aim.x-fil.x,dy=aim.y-fil.y,d=Math.hypot(dx,dy),v=d/Math.max(dt,.004);fil.v+=(v-fil.v)*(v>fil.v?.7:.25);const k=1-Math.exp(-6.283*(6+fil.v*.05)*dt);fil.x+=dx*k;fil.y+=dy*k}
@@ -146,12 +136,16 @@ cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 for(const t of['touchend','touchcancel'])cv.addEventListener(t,e=>{if(!e.touches.length&&pid!=null)apaga()});
 const largou=()=>{if(aim)apaga()};
 addEventListener('blur',largou);addEventListener('pagehide',largou);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){largou();amb(false);ac?.suspend?.().catch(()=>{})}else if(ac)ac.resume?.().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){largou();ac?.suspend?.().catch(()=>{})}else if(ac)ac.resume?.().catch(()=>{})});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('click',e=>{if(e.target.closest?.('button'))sfx.toque()});
 
 /* ---------- laço ---------- */
-const WHY={s:'A serpente alcançou um barco.',w:'Um barco bateu na baleia.',g:'O navio fantasma levou um barco.'};
+const WHY={s:['A serpente fez um lanche. Era um barco.','A serpente acordou com fome. O barco estava perto.','A serpente só queria um abraço. O barco não aguentou.'],
+ w:['Um barco bateu na baleia. Ela nem sentiu.','Um barco testou a baleia. A baleia passou no teste.','A baleia estava na preferencial. O barco não viu a placa.'],
+ g:['O navio fantasma levou um barco para a turma dele.','O fantasma deu um susto no barco. Foi o último.','O fantasma só queria companhia. Agora tem um barco.']};
+const WHY_SERIO={s:['A serpente alcançou o barco.'],w:['O barco bateu na baleia.'],g:['O navio fantasma alcançou o barco.']};
+const motivo=k=>{const l=(night==14||night==19?WHY_SERIO:WHY)[k];return l[Math.random()*l.length|0]};
 function evento(e){
  if(typeof fx=='function')fx(e);
  if(e.e=='wake'){sfx.wake(e.k);if(e.k=='s')vibra(12)}
@@ -161,8 +155,8 @@ function evento(e){
   if(night<0){const p=eventoSemFim(g,e);lives=g.vidas;if(p){sfx.bonus();avisa(`Sequência de ${g.serie}`,`+${Math.round(p.bonus)} de óleo${p.vida?' e uma vida de volta':''}`,2)}}
   else if(g.saved==g.need)finish(true)}
  if(e.e=='sink'){sfx.sink();vibra([45,40,70]);shake=calm?0:6;lento=.6;burst(e.x,e.y,'#eafff4',26);
-  if(night<0){eventoSemFim(g,e);lives=g.vidas;if(lives<=0)finish(false,WHY[e.k],e.k)}else finish(false,WHY[e.k],e.k)}
- if(e.e=='dry'&&!over&&g.oil<=0){sfx.dry();finish(false,'O óleo acabou antes de todos chegarem.','oleo')}}
+  if(night<0){eventoSemFim(g,e);lives=g.vidas;if(lives<=0)finish(false,motivo(e.k),e.k)}else finish(false,motivo(e.k),e.k)}
+ if(e.e=='dry'&&!over&&g.oil<=0){sfx.dry();finish(false,'O óleo acabou antes de todo mundo chegar.','oleo')}}
 function passo(dt){ // um passo fixo do mundo
  if(mode=='home'){step(g,beam,dt);if(g.lost||g.saved)g=mkGame(DEMO)}
  else if(over==1){if(g.livre)passeio(g,dt)}
@@ -171,13 +165,12 @@ function passo(dt){ // um passo fixo do mundo
 let last=0;
 function tick(now){requestAnimationFrame(tick);if(typeof trilha=='function')trilha();
  const real=Math.min(.1,Math.max(0,(now-last)/1000||0));last=now; // depois de uma travada anda no máximo 0,1 s
- if(pausado&&mode=='play'){if(aim)apaga();amb(false);draw();return}
+ if(pausado&&mode=='play'){if(aim)apaga();amb();draw();return}
  const dt=lento>0&&!calm?real*.22:real;clock+=dt;
  if(mode=='home'){const k=calm?.6:clock*.35;beam={a:-Math.PI/2+Math.sin(k)*1.05,R:235,h:.34};mira=null}
  else if(aim&&!over)miraLuz(real);
- const anda=!!beam&&!dawn||mode=='home'||mode=='play'&&over==1&&!!g.livre;
  for(acum+=dt;acum>=PASSO;acum-=PASSO)passo(PASSO);
- if(anda)musica(dt);amb(anda,mode=='home'?.45:1);
+ amb();
  if(mode=='play'){if(aim&&!over){if(g.t>dicaAte)$('hint').style.opacity=0;hud()}if(aim){luz+=real;if(soltando&&luz>=TOQUE_MIN)apaga()}}
  if(lento>0&&(lento-=real)<=0){lento=0;if(over)apaga()}
  if(over==1&&dawn<1)dawn=Math.min(1,dawn+dt*.8);if(shake>0)shake=Math.max(0,shake-real*20);

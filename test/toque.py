@@ -72,15 +72,15 @@ async def main():
     pg=await abre(b,{'st':[3]*12});E=pg.evaluate;r=await E("[NIGHTS[nextNight()].id,liberada(19),estrelas(19),liberada(5),proximaNoite(17)==nextNight()]");ok('save antigo leva à primeira noite nova e fecha a 20',r==['n13',False,3,True,True],r)
     r=await E("(NIGHTS.slice(0,19).forEach(N=>jogo().est[N.id]=1),[liberada(19)])");ok('a 20 abre com as 19 vencidas',r==[True],r)
     # final: mar vivo sem facho
-    await E("jogo().visto.n12=2;start(19);g.boats.forEach((o,i)=>{o.done=true;o.ordem=i+1;[o.x,o.y]=o.p.at(-1)});g.saved=g.need;finish(true)");await pg.wait_for_timeout(400);a=await E("[g.mons.map(m=>m.x),waves[0].t]");await pg.wait_for_timeout(1800);d=await E("[g.mons.map(m=>m.x),waves[0].t,beam,g.lost,ambOn,g.boats.map(o=>[o.cais,o.x])]");ok('final: tudo se move sem facho',all(abs(x-y)>1 for x,y in zip(a[0],d[0])) and d[1]>a[1] and d[2] is None and d[3]==0,d)
+    await E("jogo().visto.n12=2;start(19);g.boats.forEach((o,i)=>{o.done=true;o.ordem=i+1;[o.x,o.y]=o.p.at(-1)});g.saved=g.need;finish(true)");await pg.wait_for_timeout(400);a=await E("[g.mons.map(m=>m.x),waves[0].t]");await pg.wait_for_timeout(1800);d=await E("[g.mons.map(m=>m.x),waves[0].t,beam,g.lost,g.boats.map(o=>[o.cais,o.x])]");ok('final: tudo se move sem facho',all(abs(x-y)>1 for x,y in zip(a[0],d[0])) and d[1]>a[1] and d[2] is None and d[3]==0,d)
     await pg.screenshot(path='/tmp/final.png')
     # chuva espalhada dentro do facho
     r=await E("(()=>{start(NIGHTS.findIndex(N=>N.id=='n10'));beam=beamTo(180,150);size();const n0=rain.filter(r=>lit(g,beam,r.x,r.y)).length;for(let i=0;i<600;i++)chove(1/60,false);const D=rain.filter(r=>lit(g,beam,r.x,r.y)),v={};D.forEach(r=>v[Math.round(r.y/6)]=(v[Math.round(r.y/6)]||0)+1);beam=null;return[n0,D.length,Math.max(...Object.values(v))]})()");ok('chuva não se junta em linhas',r[1]>=r[0]-2 and r[2]<=6,r)
     r=await E("(()=>{const w=cv.width,q=waves[0];ajustaResolucao(1);const a=cv.width;ajustaResolucao(2);const b2=cv.width;size();const m=cv.width;ajustaResolucao(0);return[w,a,b2,m]})()");ok('resolução em degraus',r[0]>r[1]>r[2]==r[3],r)
     ok('sem erros no final',not pg.er,pg.er[:2])
     # sons: pico e estouro, renderizados fora do tempo real
-    r=await E("""(async()=>{const out={},ambR=amb;const Real=window.AudioContext,velho=ac;for(const nome of['dock','can','wakes','wakew','sink','bolt','dry','bonus','win','mar','tudo']){let o;window.AudioContext=function(){return o=new OfflineAudioContext(1,44100*3,44100)};ac=null;ambOn=false;amb=ambR;for(const k in quando)delete quando[k];
-      audio();Object.defineProperty(ac,'state',{value:'running'});if(nome=='mar'||nome=='tudo'){amb(true);for(let i=0;i<3;i++)tone(440,2,'triangle',.045,0,i*.6,tempo)}amb=()=>{};
+    r=await E("""(async()=>{const out={},ambR=amb;const Real=window.AudioContext,velho=ac;for(const nome of['dock','can','wakes','wakew','sink','bolt','dry','bonus','win','mar','tudo']){let o;window.AudioContext=function(){return o=new OfflineAudioContext(1,44100*3,44100)};ac=null;amb=ambR;for(const k in quando)delete quando[k];
+      audio();Object.defineProperty(ac,'state',{value:'running'});amb=()=>{};
       const f={wakes:()=>sfx.wake('s'),wakew:()=>sfx.wake('w'),mar(){},tudo(){sfx.bolt();sfx.sink();sfx.dock();sfx.wake('s');sfx.wake('w')}}[nome]||(()=>sfx[nome]());f();const d=(await o.startRendering()).getChannelData(0);let p=0,e=0;for(const v of d){p=Math.max(p,Math.abs(v));e+=v*v}out[nome]=[+p.toFixed(2),+Math.sqrt(e/d.length).toFixed(3)]}window.AudioContext=Real;ac=velho;amb=ambR;return out})()""")
     print('     pico e volume médio:',r);ok('nenhum som estoura',all(0.02<v[0]<.95 for v in r.values()))
     await b.close();print('FALHAS:',falhas or 'nenhuma');sys.exit(1 if falhas else 0)

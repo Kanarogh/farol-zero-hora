@@ -61,15 +61,16 @@ function telaFim(r){const{win,s,rec,why,k}=r,e=night<0,fim=win&&!e&&night==NIGHT
  $('eret').src=`assets/ret-${fim?'bento':win||rec?heroi():causa=='oleo'?'bento':causa=='g'?'mare':'dalva'}.webp`;
  $('es').hidden=!win;$('es').innerHTML=win?luzes(s,!fim):'';$('es').setAttribute('aria-label',`${s||0} de 3 luzes`);
  $('eo').hidden=!win||fim;const b=$('eo').querySelector('b');b.style.transform='scaleX(0)';if(win){const f=Math.max(0,Math.min(1,g.oil/g.max));$('eo').querySelector('span').textContent=`Óleo que sobrou: ${Math.round(f*100)}%`;requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${f})`))}
- const D=typeof DICAS_DERROTA!='undefined'&&DICAS_DERROTA[causa];$('ed').textContent=!win&&D&&D.length?D[Math.random()*D.length|0]:'';
+ // a dica só fala do que existe na noite; na 15 e na 20 ninguém faz piada
+ const N=NIGHTS[night],grave=/^n1[28]$/.test(N?.id||''),D=(DICAS_DERROTA[causa]||[]).filter(d=>!(grave&&/: "/.test(d))&&!(N&&!N.l&&/boia/i.test(d))&&!(N&&!N.c&&/barril/i.test(d)));if(N?.id=='n18'&&causa=='g')D.splice(0,9,'Espere o fantasma sair da curva. Só então ponha a luz nele.');
+ const um=l=>l[Math.random()*l.length|0];$('ed').textContent=!win&&D.length?um(D):'';
  $('e2').textContent=fim||win&&!e?'Carta das noites':'Menu';
- if(e){$('et').textContent=g.saved==1?'1 barco salvo':`${g.saved} barcos salvos`;$('ep').textContent=rec?'Novo recorde! O porto inteiro viu a sua luz.':`${why||''} Seu recorde é ${recorde()}.`;$('e1').textContent='Jogar de novo'}
+ if(e){$('et').textContent=!g.saved?'Nenhum barco salvo':g.saved==1?'1 barco salvo':`${g.saved} barcos salvos`;$('ep').textContent=rec?'Novo recorde! Até a baleia virou para olhar.':`${why||''} ${recorde()?`Seu recorde continua sendo ${recorde()}.`:'O recorde ainda é zero. Dá para melhorar.'}`;$('e1').textContent='Jogar de novo'}
  else if(fim){$('et').textContent='0h01';const t=NIGHTS.reduce((q,_,i)=>q+estrelas(i),0);$('ep').textContent=`Amanheceu. Desta vez, de verdade.`;$('ed').textContent=`Você acendeu ${t} de ${NIGHTS.length*3} luzes.`;$('e1').textContent='Noite sem fim'}
- else if(win){$('et').textContent='Noite vencida';$('ep').textContent=s==3?'Luz perfeita: sobrou muito óleo.':s==2?'Muito bem. Um pouco mais de óleo e as três acendem.':'Todos em casa. Economize óleo para acender as três luzes.';$('e1').textContent='Próxima noite'}
- else{$('et').textContent='O farol apagou';$('ep').textContent=why||'';$('e1').textContent='Tentar de novo'}}
+ else if(win){const v=NIGHTS[night].id=='n18';$('et').textContent=v?'O bote chegou':'Todos em casa!';$('ep').textContent=v?'Agora você sabe onde o seu avô está. Falta ir buscar.':s==3?um(g.oil/g.max>=.4?['Três luzes! Sobrou óleo até para fritar pastel.','Três luzes! A Dalva quase elogiou. Quase.','Três luzes! Dá para ver daqui até a semana que vem, se ela vier.']:['Três luzes! Com esse tanque, ninguém faria melhor.']):s==2?'Muito bem! Com um pouco mais de óleo no tanque, as três acendem.':'Chegou todo mundo. O óleo, quase não. Economize para acender as três luzes.';$('e1').textContent='Próxima noite'}
+ else{$('et').textContent=/^n1[28]$/.test(NIGHTS[night].id)?'Mais uma vez':causa=='oleo'?'Ih, apagou.':'Ih, afundou.';$('ep').textContent=why||'';$('e1').textContent='Tentar de novo'}}
 /* ---------- conversa ---------- */
-// falas em que Nina não sorri (um campo h:'seria' ou h:'alegre' na fala vale mais que esta regra)
-const SERIA=/^(Vazio|Foi ele|Esperar é só|(A passageira|O passageiro) sou|Achei a lista|Então ele está|Capitã\. Farol|Capitã, (onde|a senhora sabia)|Conferi o livro|O tanque está|Quem falou|Ela quem|Quero o mar vazio|Facho fino|Aguenta aí|Tem um barco atrás|Aquele navio|E se a luz)/;
+// falas com h:'seria' mostram o retrato sério do protagonista
 const COR={nina:'#d9861a',bento:'#a8432e',dalva:'#27456e',mare:'#167f88'};
 function dialogo(falas,aoTerminar){const fim=aoTerminar||(()=>{});if(!falas||!falas.length)return fim();
  const el=$('fala'),b=$('balao');const pessoa=NIGHTS[night]?.id=='n12'&&over==1; // no fim, Bento fala de viva voz
@@ -78,7 +79,7 @@ function dialogo(falas,aoTerminar){const fim=aoTerminar||(()=>{});if(!falas||!fa
  const acaba=()=>{clearInterval(tm);if(!falaAtual)return;falaAtual=null;el.hidden=true;document.body.classList.remove('conversa');fim()};
  const segue=()=>{if(i>=0&&n<txt.length)return completa();if(++i>=falas.length)return acaba();const f=falas[i];txt=ajustaFala(f.t);n=0;b.classList.remove('pronto');b.classList.toggle('diario',f.q=='bento'&&!pessoa);
   $('fnome').textContent=nomeDe(f.q)+(f.q=='bento'&&!pessoa?', no diário':'');$('fnome').style.setProperty('--cor',COR[f.q]||'');$('falaq').className=f.q=='nina'?'':'dir';
-  const im=$('fret');const rt=f.q=='nina'&&(f.h=='seria'||SERIA.test(txt)&&f.h!='alegre')?heroi()+'-seria':f.q=='nina'?heroi():f.q;if(rt!=ant){const novo=!ant||ant.split('-')[0]!=rt.split('-')[0];ant=rt;im.src=`assets/ret-${rt}.webp`;if(novo){im.classList.remove('entra');void im.offsetWidth;im.classList.add('entra')}}
+  const im=$('fret');const rt=f.q=='nina'&&f.h=='seria'?heroi()+'-seria':f.q=='nina'?heroi():f.q;if(rt!=ant){const novo=!ant||ant.split('-')[0]!=rt.split('-')[0];ant=rt;im.src=`assets/ret-${rt}.webp`;if(novo){im.classList.remove('entra');void im.offsetWidth;im.classList.add('entra')}}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return completa();
   const t=$('ftxt');const s=document.createElement('span');t.textContent='';const v=document.createTextNode('');t.append(v,s);s.textContent=txt;tm=setInterval(()=>{n=Math.min(txt.length,n+1);v.data=txt.slice(0,n);if(typeof vozFala=='function')vozFala(f.q,txt[n-1],n);s.textContent=txt.slice(n);if(n>=txt.length)completa()},22)};
  falaAtual?.para();falaAtual={segue,acaba,para:()=>clearInterval(tm)};segue()}
@@ -88,7 +89,7 @@ addEventListener('keydown',e=>{if(falaAtual&&(e.key==' '||e.key=='Enter')&&e.tar
 const chaves=()=>{$('bsnd').setAttribute('aria-pressed',!sv.mute);$('bvib').setAttribute('aria-pressed',!sv.semVib)};
 function pausa(){if(mode!='play'||over||falaAtual)return;poePausa(true);amb(false);$('pnoite').textContent=(night<0?'Noite sem fim':`Noite ${night+1}: ${NIGHTS[night].n}`)+`, ${DIF[sv.dif].n.toLowerCase()}`;$('bretry').textContent=night<0?'Recomeçar':'Recomeçar a noite';$('bvib').hidden=!navigator.vibrate;$('bvib').parentNode.style.gridTemplateColumns=navigator.vibrate?'':'1fr';chaves();$('pausa').hidden=false}
 const continua=()=>{$('pausa').hidden=true;poePausa(false)};
-const NIVEL=['Mais óleo e monstros lentos','Como o jogo foi pensado','Pouco óleo e monstros rápidos'];
+const NIVEL=['Mais óleo e monstros lentos, quase de pijama','Nem moleza nem castigo: o jogo como foi pensado','Pouco óleo e monstros rápidos, de mau humor'];
 /* ---------- jogos salvos ---------- */
 let novoDif=1,apagar=0;
 function dataJogo(t){if(!t)return'Salvo antes desta versão';const d=new Date(t),h=new Date(),dia=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),n=Math.round((dia(h)-dia(d))/864e5),hr=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -100,12 +101,12 @@ function pintaHerois(){$('herois').innerHTML=HEROIS.map(h=>`<button type="button
 $('herois').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;novoH=b.dataset.h;for(const x of $('herois').children)x.setAttribute('aria-pressed',x==b);$('pnome').placeholder=HEROIS.find(h=>h.id==novoH).n});
 $('persof').addEventListener('submit',e=>{e.preventDefault();audio();$('pnome').blur();sv.dif=novoDif;sv.jogos=sv.jogos.filter(temProgresso);criaJogo(novoDif,true,novoH,$('pnome').value);save();start(0)});
 function pintaNovo(){[...$('ndif').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==novoDif));$('ndesc').textContent=NIVEL[novoDif];
- const cheio=sv.jogos.filter(temProgresso).length>=MAX_JOGOS;$('ntxt').textContent=cheio?`Você já tem ${MAX_JOGOS} jogos salvos. Apague um para começar outro.`:sv.jogos.some(temProgresso)?'A história recomeça na noite 1. Seu jogo atual continua guardado em Jogos salvos.':'Escolha o nível. Ele vale para o jogo inteiro.';$('ncomeca').hidden=cheio}
+ const cheio=sv.jogos.filter(temProgresso).length>=MAX_JOGOS;$('ntxt').textContent=cheio?`Você já tem ${MAX_JOGOS} jogos salvos. É muito farol para um Bento só. Apague um para começar outro.`:sv.jogos.some(temProgresso)?'A história recomeça na noite 1. O jogo de antes continua em Jogos salvos, sem ciúme.':'Escolha o nível. Ele vale para o jogo inteiro, então nada de se exibir.';$('ncomeca').hidden=cheio}
 function novoJogo(){novoDif=sv.dif;show('novo');$('home').hidden=false;pintaNovo()}
 function salvos(){show('salvos');const L=sv.jogos.filter(temProgresso).sort((a,b)=>b.t-a.t),at=jogo().id;
- $('lista').innerHTML=(salvou?'':'<p class="aviso">Este navegador está bloqueando o salvamento. O progresso some quando você fechar a página.</p>')+(L.length?L.map(j=>{const n=j.meio?j.meio.n:proximaDe(j),luz=NIGHTS.reduce((s,_,i)=>s+(j.est[idNoite(i)]||0),0),fim=completo(j);
+ $('lista').innerHTML=(salvou?'':'<p class="aviso">Este navegador está bloqueando o salvamento. Se você fechar a página, o progresso vai para o fundo do mar.</p>')+(L.length?L.map(j=>{const n=j.meio?j.meio.n:proximaDe(j),luz=NIGHTS.reduce((s,_,i)=>s+(j.est[idNoite(i)]||0),0),fim=completo(j);
   return `<article class="jogo ${j.id==at?'atual':''}"><button class="abre" data-j="${+j.id}"><img src="assets/ret-${heroiDe(j).id}.webp" alt=""><small>${esc(nomeDoJogo(j))} · ${DIF[j.dif].n}${j.id==at?' · em uso':''}</small><b>${fim?'História completa':`Noite ${n+1}: ${NIGHTS[n].n}`}</b><span>${ico('luz')}${luz} de ${NIGHTS.length*3} luzes</span><span>${dataJogo(j.t)}${j.meio?', parado no meio da noite':''}</span></button>`+
-   (apagar==j.id?`<div class="certeza"><span>Apagar de vez?</span><button data-sim="${+j.id}">Apagar</button><button data-nao="1">Manter</button></div>`:`<button class="lixo" data-x="${+j.id}" aria-label="Apagar este jogo"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button>`)+'</article>'}).join(''):'<p class="aviso">Nenhum jogo salvo ainda. O jogo salva sozinho enquanto você joga.</p>')}
+   (apagar==j.id?`<div class="certeza"><span>Apagar de vez?</span><button data-sim="${+j.id}">Apagar</button><button data-nao="1">Manter</button></div>`:`<button class="lixo" data-x="${+j.id}" aria-label="Apagar este jogo"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button>`)+'</article>'}).join(''):'<p class="aviso">Nada por aqui ainda. O jogo salva sozinho, a sua parte é jogar.</p>')}
 $('ndif').addEventListener('click',e=>{const b=e.target.closest('button');if(b){novoDif=[...$('ndif').children].indexOf(b);pintaNovo()}});
 $('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;audio();
  if(d.j){const j=sv.jogos.find(j=>j.id==d.j);if(!j)return;sv.dif=j.dif;sv.at[j.dif]=j.id;save();start(j.meio?j.meio.n:proximaDe(j),true)}

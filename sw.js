@@ -2,7 +2,7 @@
 // VERSAO e ARQUIVOS são escritos por `node ferramentas/versao.mjs`: rode antes de cada publicação.
 // Cada arquivo é conferido pelo seu sha256, então uma versão nunca mistura arquivos de outra.
 /*<gerado>*/
-const VERSAO='e9fbd28c32',ARQUIVOS={
+const VERSAO='255cd4982e',ARQUIVOS={
  "assets/atlas.json": "l6Do7IrqWFIz7N3xN21eu0sX2qBq3RyiaZ3gjiW4eBw=",
  "assets/baleia-dorme-escuro.webp": "59inVbm55CQGnKfs1UWPdnws/R5q9j4vdaRX3laFSg0=",
  "assets/baleia-dorme-luz.webp": "M0N0Ph3WMv0D3tIJgvvqf53MsRVQkSe7ye4tdM08JCw=",
@@ -79,16 +79,16 @@ const VERSAO='e9fbd28c32',ARQUIVOS={
  "assets/vila-d-luz.webp": "Kz4v+1y0NTBY0ecCKyfizBzHu5kBVM4QMxOGTrjYzp0=",
  "assets/vila-e-escuro.webp": "IPMJ3dsEbWH88wyBgo/Fat8KjmVYD2mz/Vg0gfvxIc8=",
  "assets/vila-e-luz.webp": "y3ltxM11EfuaSN8M9X7CFAnshGfPj6AqeB/LkzVB+6E=",
- "audio/abismo.mp3": "Mj6G2Kb8gsXblo2T50xqCAYX5VaQwYn8tq7owYkTX6U=",
+ "audio/abismo.mp3": "weiGw5QsV4/aHuSCGUCf1DwcO19wI+X4EZCBe8xJDwA=",
  "audio/conversa.mp3": "HP8YIlBCzcOHnKN4/f7czdB2Pm+9qerdYu5BXkBN8Xs=",
- "audio/fantasma.mp3": "mB19K+MmD4y08+Tr5sja/euj855kW+XfurhDRbmxiWA=",
- "audio/mar.mp3": "mDgC+1OB/l8JiKWrXIakswuAA9noSQcAiqgPIXpXWYg=",
+ "audio/fantasma.mp3": "SPRHTavPhSP1nW80GZ2wocFaJURa4qgdmXtXQ7yiGtw=",
+ "audio/mar.mp3": "EAcrMQ9HdZKDS9zwT4Zwflwwb0QcRD7VpBYiEMDkQhs=",
  "audio/noite.mp3": "eLkRoN9+i3PVYFtdvLcM2j3yIeRwFC/Uez7Sy2bz7t8=",
- "audio/semfim.mp3": "5k137/Pd+frOhQ1oL913s4gkcD2LrLpkYPDyK26tYgw=",
+ "audio/semfim.mp3": "/skiGxZD1gjKhRJLymgk24wn72xCzU+GgrHx74B8wOs=",
  "audio/tema.mp3": "eopuYb8QmooSHfZhlG9AWQJFSoXhAk+0qtwZMhth2Zg=",
- "audio/tempestade.mp3": "a1W8KqW8EoADeHtzdN/sLzy/QZHAC7eIoL8bSYab9Ig=",
- "audio/zerohora.mp3": "mVEJVbbc8r8EyJrNLDu4tmAJWRcVyWi13dUWt2bj0kI=",
- "css/ui.css": "lpKPLYEX/moFnoeWS8PuDTQ6uYwlNfi0fN/0LYQlb5I=",
+ "audio/tempestade.mp3": "mH7iLzKqlmJ5n2TEUytvq+VT3i8zClIU0OR+HKx8nBg=",
+ "audio/zerohora.mp3": "1m/SPzNtltaHfycRX2vQ1ohq6ijGvfTYLeLlD18bElM=",
+ "css/ui.css": "qRv0LT4KKLtvzykzKWqhqfWSy47qP30dP0eLFPEFr40=",
  "fontes/alegreya-sans-latin-500-italic.woff2": "mq5PGPG8eu6vhMyy12vHpd4H3+rn3WbvAcjzKqtuGa8=",
  "fontes/alegreya-sans-latin-500-normal.woff2": "VbYdIsx6/QvKlNF6hPDpKWO49SFtv73lay9s9TDJst0=",
  "fontes/alegreya-sans-latin-700-normal.woff2": "Ws0ZpYhhTSPlK3QaId2FVReKtJMsMZXG2PtLKW+ErK4=",
@@ -100,16 +100,16 @@ const VERSAO='e9fbd28c32',ARQUIVOS={
  "icones/icone-192.png": "7Ncwc2hclnpoVSl0zCaZ+44AaeF59Ybd+BF1t/CSLq8=",
  "icones/icone-512-maskable.png": "psQU3ndUKKdsMt3RKLRsUIqqgILduYLjE3AcvNGhP84=",
  "icones/icone-512.png": "yhlyG05xl0YD4gIJTT5OLgVXAowF5qPT64OSG6K641g=",
- "index.html": "8Ntog10zMmylaDbsse81I5NW/2yfgpOSMXIX7AEVcjY=",
+ "index.html": "jVaOAlgIQk6cUynrWh+E+rL0Bz98QaTUvV5sDGfJvBE=",
  "js/arte.js": "L9+xj2VMbEmQNIrZkpCxy9Z0M0P7tPrICEFwRVtpxOc=",
- "js/efeitos.js": "/sYFilMW9kXTKQ4KCU5VmzA9m5n89APkfwpNJxkMeDQ=",
- "js/jogo.js": "zomH2XWeCWr6/G5mXTywAi4kOKFRhy2CPeY7EJFrEvo=",
- "js/niveis.js": "LJ9oDcQ461gwaCm94cjAn2dtRixKFmI/ZrQkqxHBqqk=",
+ "js/efeitos.js": "wWOok6xxbJ+PMXMvGNyljIbaXvK814Zdek8V4aRtQxY=",
+ "js/jogo.js": "ZDMDLL12epQS2K8mz3ZsodNBEcCK8uhpTH+9ZZPfVxg=",
+ "js/niveis.js": "OOmh9yIwtm7MYEwEczUwtLuO3yYlAcN1O5Xyadx6+2I=",
  "js/offline.js": "sv8r6hJ9EEZ17u3udHMjuSMekKf9Q3LY7SZWLbIglL4=",
- "js/prologo.js": "e7iX+aJ0uxw/VmInuWCKo3+QjNU9b5d7sYqE0uIT0A4=",
+ "js/prologo.js": "1LstX4tGv7g7wW+VFJ7A6rUT92XP1cFnO27N31dHNmE=",
  "js/sim.js": "qizl9vP1oCHJdBWtAucEmMMAh1EFh0LNCMNT/Ia25/k=",
- "js/telas.js": "zjpASQIxV50aiw8HdRb5IAxyEIe1/sx2kZEdsc8Ir34=",
- "js/trilha.js": "r2qb+lScw3pi856mYJtYB4m3WxH9s1Hipcbj6TPZ71w=",
+ "js/telas.js": "yydYVQu+LAF9M09hN77yNDuXgY1wvyqzhUUc3B6MuAs=",
+ "js/trilha.js": "x3B/1gs8lEb/UEbwJ0Uwc5wvn3bD+vcEvLcT8awfgbo=",
  "manifest.webmanifest": "sEtLtkvEOrTq5e9YT+RoLvLAM9HGJFSUv+0+iA71j9M="
 };
 /*</gerado>*/

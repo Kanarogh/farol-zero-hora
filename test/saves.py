@@ -2,7 +2,7 @@
 import asyncio,subprocess,os,sys,json
 from playwright.async_api import async_playwright
 async def main():
-  s=subprocess.Popen([sys.executable,'-m','http.server','8126'],cwd=os.path.dirname(os.path.abspath(__file__))+'/..',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);await asyncio.sleep(1);mau=[]
+  s=subprocess.Popen([sys.executable,'-m','http.server','8950'],cwd=os.path.dirname(os.path.abspath(__file__))+'/..',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);await asyncio.sleep(1);mau=[]
   def ok(n,v,x=''):
     print('ok  ' if v else 'FALHA',n,'' if v else x);v or mau.append(n)
   try:
@@ -10,7 +10,7 @@ async def main():
     b=await p.chromium.launch();er=[]
     async def abre(sv,w=390,h=760,extra=''):
       cx=await b.new_context(viewport={'width':w,'height':h},has_touch=True);pg=await cx.new_page();pg.on('pageerror',lambda e:er.append(str(e)));await pg.route('**/*google*',lambda r:r.abort())
-      await pg.add_init_script(extra+(f";if(!localStorage.farol0h)localStorage.farol0h={json.dumps(json.dumps(sv))}" if sv else ''));await pg.goto('http://127.0.0.1:8126/');await pg.wait_for_timeout(2200);await pg.tap('#porta');await pg.wait_for_timeout(200);return pg
+      await pg.add_init_script(extra+(f";if(!localStorage.farol0h)localStorage.farol0h={json.dumps(json.dumps(sv))}" if sv else ''));await pg.goto('http://127.0.0.1:8950/');await pg.wait_for_timeout(2200);await pg.tap('#porta');await pg.wait_for_timeout(200);return pg
     async def rec(pg):await pg.reload();await pg.wait_for_timeout(2200);await pg.tap('#porta');await pg.wait_for_timeout(200)
     velho={'est':{f'n{i}':2 for i in(1,2,3,13,4,)},'estD':{'n1':3},'estF':{},'visto':{'n1':2,'n2':2,'n3':2,'n13':2,'n4':2,'n6':2},'rec':9,'dif':1}
     pg=await abre(velho);E=pg.evaluate

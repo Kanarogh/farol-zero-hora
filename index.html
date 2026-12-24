@@ -52,7 +52,7 @@
 <section id="home" class="scr">
   <button id="bsom"><svg><use href="#i-som"/></svg></button>
   <h1><img src="assets/logo.webp" alt="Farol Zero Hora" width="446" height="262"></h1>
-  <p>O tempo só passa onde a sua luz bate.</p>
+  <p>O tempo só passa onde a sua luz bate. Sem pressão.</p>
   <button id="porta"><span>Toque para acender o farol</span></button>
   <nav><button class="go" id="play">Jogar</button><div class="dupla" id="linhajogos" hidden><button class="alt" id="bnovo">Novo jogo</button><button class="alt" id="bsalvos">Jogos salvos</button></div><div class="dupla"><button class="alt" id="tonights">Carta das noites</button><button class="alt" id="endless">Noite sem fim</button></div></nav>
 </section>
@@ -60,7 +60,7 @@
 <section id="novo" class="scr" hidden role="dialog" aria-label="Novo jogo"><div class="folha"><h2>Novo jogo</h2><p id="ntxt"></p>
   <div class="dif" id="ndif" role="group" aria-label="Dificuldade do novo jogo"><button>Fácil</button><button>Médio</button><button>Difícil</button></div><p id="ndesc"></p>
   <button class="go" id="ncomeca">Continuar</button><button class="fio" id="nvolta">Voltar</button></div></section>
-<section id="perso" class="scr" hidden role="dialog" aria-label="Escolha de personagem"><form class="folha" id="persof" autocomplete="off"><h2>Quem é você?</h2><p>Escolha quem vai cuidar do farol do Bento.</p>
+<section id="perso" class="scr" hidden role="dialog" aria-label="Escolha de personagem"><form class="folha" id="persof" autocomplete="off"><h2>Quem é você?</h2><p>Escolha quem cuida do farol enquanto o Bento não aparece.</p>
   <div id="herois" role="group" aria-label="Personagem"></div>
   <label for="pnome">Seu nome</label><input id="pnome" name="apelido" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
   <button class="go" id="cvai">Começar a história</button><button type="button" class="fio" id="pvolta">Voltar</button></form></section>
@@ -73,14 +73,14 @@
 
 <section id="end" class="scr" hidden><div id="card"><img id="eret" alt=""><h2 id="et"></h2><div class="luzes" id="es"></div><p id="ep"></p><div id="eo"><span>Óleo que sobrou</span><i><b></b></i></div><p id="ed"></p><div class="b"><button class="go" id="e1"></button><button class="alt" id="e2">Menu</button></div></div></section>
 
-<section id="pausa" class="scr" hidden role="dialog" aria-label="Jogo pausado"><div class="folha"><h2>Pausa</h2><p id="pnoite"></p>
+<section id="pausa" class="scr" hidden role="dialog" aria-label="Jogo pausado"><div class="folha"><h2>Pausa para o café</h2><p id="pnoite"></p>
   <button class="go" id="bcont">Continuar</button><button class="alt" id="bretry">Recomeçar a noite</button>
   <div class="dupla"><button class="chave" id="bsnd"><svg><use href="#i-som"/></svg><span>Som</span></button><button class="chave" id="bvib"><svg><use href="#i-vib"/></svg><span>Vibração</span></button></div>
   <button class="fio" id="bmapa">Carta das noites</button><button class="fio" id="bmenu">Sair para o menu</button></div></section>
 
 <section id="fala" hidden role="dialog" aria-label="Conversa"><button id="pula">Pular</button><div id="falaq"><img id="fret" alt=""><div id="balao"><b id="fnome"></b><p id="ftxt"></p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 8 7-8z"/></svg></div></div></section>
 
-<div id="carrega"><img src="assets/logo.webp" alt="Farol Zero Hora" width="446" height="262"><div class="barra"><b id="cbar"></b></div><span>Acendendo o farol</span></div>
+<div id="carrega"><img src="assets/logo.webp" alt="Farol Zero Hora" width="446" height="262"><div class="barra"><b id="cbar"></b></div><span>Procurando os fósforos</span></div>
 
 <script src="js/sim.js"></script>
 <script src="js/niveis.js"></script>

@@ -32,13 +32,14 @@ let borda=null,bordaDe='';
 function vinheta(cor,a){const k=cv.width+'x'+cv.height;if(bordaDe!=k){bordaDe=k;borda=document.createElement('canvas');borda.width=90;borda.height=160;const q=borda.getContext('2d'),G=q.createRadialGradient(45,80,38,45,80,96);G.addColorStop(0,cor+'00');G.addColorStop(1,cor+'e6');q.fillStyle=G;q.fillRect(0,0,90,160)}c.globalAlpha=a;c.drawImage(borda,x0,y0,x1-x0,620-y0)}
 let proxFogos=0;
 function efeitosTopo(dt){if(mode!='play'){brilhos=[];eraLuz=false;vermelho=0;return}
- const on=!!beam&&!over;if(on&&!eraLuz){brilhos=brilhos.filter(b=>b.k!='titulo');br('acende',{d:.45});if(typeof baque=='function')baque()}eraLuz=on;
+ const on=!!beam&&!over;if(on&&!eraLuz){brilhos=brilhos.filter(b=>b.k!='titulo');br('acende',{d:.45})}eraLuz=on;
  // escapou por um triz
  for(const o of g.boats)if(!o.done&&!o.sunk&&!over){let d=1e9;for(const m of g.mons)d=Math.min(d,Math.hypot(o.x-m.x,o.y-m.y));const q=quasePor.get(o);if(d<37)quasePor.set(o,1);else if(q&&d>58){quasePor.delete(o);escreve(o.x,o.y-26,'Por pouco!','#ff9d7a')}}
  // vitória: queima de fogos
  if(over==1&&dawn>.25&&$('end').hidden&&!falaAtual&&(proxFogos-=dt)<=0){proxFogos=calm?.9:.26;fogos(40+Math.random()*280,Math.max(y0+60,90)+Math.random()*230)}
  c.save();
- if(on&&!g.flash&&qualidade<2){const p=typeof batida=='function'?batida():0;if(p>.03){const G=c.createRadialGradient(L.x,L.y,8,L.x,L.y,beam.R);G.addColorStop(0,'#fff6c8');G.addColorStop(1,'#fff6c800');c.globalAlpha=p*(calm?.1:.24);c.fillStyle=G;c.beginPath();c.moveTo(L.x,L.y);c.arc(L.x,L.y,beam.R,beam.a-beam.h,beam.a+beam.h);c.fill();c.globalAlpha=p*.55;c.strokeStyle='#fffbe0';c.lineWidth=2.5;c.beginPath();c.arc(L.x,L.y,16+20*(1-p),0,TAU);c.stroke()}}
+ // o facho respira bem devagar, quase sem se notar
+ if(on&&!g.flash&&qualidade<2){const G=c.createRadialGradient(L.x,L.y,8,L.x,L.y,beam.R);G.addColorStop(0,'#fff6c8');G.addColorStop(1,'#fff6c800');c.globalAlpha=.05+(calm?0:.012*Math.sin(performance.now()/1100));c.fillStyle=G;c.beginPath();c.moveTo(L.x,L.y);c.arc(L.x,L.y,beam.R,beam.a-beam.h,beam.a+beam.h);c.fill()}
  for(const b of brilhos){b.t+=dt;const u=Math.min(1,b.t/b.d);DES[b.k](b,u);if(u>=1){b.fim=true;if(b.k=='foguete')b.boom=true}}
  for(const b of brilhos)if(b.boom)fogos(b.X,b.Y);brilhos=brilhos.filter(b=>!b.fim);
  let r=vermelho*.75;vermelho=Math.max(0,vermelho-dt*1.1);const f=g.oil/g.max;if(!over&&f<.2)r=Math.max(r,(calm?.3:.26+.22*Math.sin(performance.now()/170))*(1-f/.3));if(r>.02)vinheta('#c8321e',Math.min(1,r));

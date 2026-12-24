@@ -1,4 +1,5 @@
-# Trilhas originais do Farol Zero Hora, sintetizadas do zero. Uso: python3 arte-fonte/trilhas.py
+# Trilhas originais do Farol Zero Hora, sintetizadas do zero: menu, conversa e prólogo. As das noites ficam em trilhas_noites.py.
+# Uso: python3 arte-fonte/trilhas.py
 import numpy as np, subprocess, os, json
 from scipy.signal import fftconvolve, butter, sosfilt, lfilter
 SR=44100; R=np.random.default_rng(5); hz=lambda m:440*2**((m-69)/12)
@@ -103,4 +104,4 @@ def noite():
         for q,x in sinos.get(i,[]):f.toca(t+q*b,kalimba(x,2),.1,-.5,1.1)
         for q in(0,4):f.toca(t+q*b,ruido(1.6,300,1400,1.8),.035,-.3,.4)
     return f.grava()
-print(json.dumps({'tema':tema(),'conversa':conversa(),'noite':noite()}))
+if __name__=='__main__':print(json.dumps({'tema':tema(),'conversa':conversa(),'noite':noite()}))
