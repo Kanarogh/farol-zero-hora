@@ -39,11 +39,21 @@ function trilha(){if(!ac||!trilhaOn||ac.state!='running')return;const t=ac.curre
   if(toca&&m.alvo!=v){m.vol.gain.setTargetAtTime(v,t,.35);m.alvo=v}
   if((toca||t<m.sai)&&t>m.prox-.4){const s=ac.createBufferSource();s.buffer=m.buf;s.playbackRate.value=m.rit;s.v=ac.createGain();s.connect(s.v).connect(m.vol);const a=Math.max(t,m.prox);s.start(a);m.src=m.src.slice(-1);m.src.push(s);m.prox=a+m.dur/m.rit}
   if(!toca&&m.src.length&&t>=m.sai)para()}
- trilhaAtual=q;somBarcos(t)}
+ trilhaAtual=q;somBarcos(t);somMar(t)}
+
+/* ---------- mar ----------
+   Gravações de verdade, só durante a fase: conversa, menu, pausa e telas de fim ficam apenas com a música.
+   Ondas calmas nos capítulos 1 e 3; praia, mais agitada, nos capítulos 2 e 4. No sem fim, uma ou outra. A luz não mexe nelas. */
+let somDoMar=null,marSemFim='onda-calma';
+const marDa=n=>n<0?marSemFim:Math.floor(n/5)%2?'onda-praia':'onda-calma';
+function somMar(t){const quer=mode=='play'&&!falando&&!falaAtual&&!pausado&&!over&&!prologando?marDa(night):'';
+ if(somDoMar&&somDoMar.k!=quer){somDoMar.g.gain.setTargetAtTime(0,t,.25);somDoMar.s.stop(t+1.5);somDoMar=null}
+ if(quer&&!somDoMar&&AMOSTRAS[quer]){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=AMOSTRAS[quer];s.loop=true;s.loopStart=.5;s.loopEnd=40.5;g.gain.value=0;g.gain.setTargetAtTime(VOL_MAR,t,.6);s.connect(g).connect(busMar);s.start(t,.5+Math.random()*39);somDoMar={k:quer,s,g}}}
+const VOL_MAR=.53;
 
 /* ---------- amostras curtas: efeitos, vozes e motores ----------
    Geradas por arte-fonte/efeitos_som.py com instrumentos gravados. Se alguma não chegar, jogo.js usa um som sintetizado. */
-const AMOSTRAS={},CURTAS=['porto','barril','bonus','vitoria','naufragio','oleo','serpente','buzina'].map(k=>'fx-'+k).concat(['nina','lia','tito','caio','bento','dalva','mare'].map(k=>'voz-'+k),['barco','cargueiro','lancha','bote','balsa'].map(k=>'casco-'+k));
+const AMOSTRAS={},CURTAS=['porto','barril','bonus','vitoria','naufragio','oleo','serpente','buzina'].map(k=>'fx-'+k).concat(['nina','lia','tito','caio','bento','dalva','mare'].map(k=>'voz-'+k),['barco','cargueiro','lancha','bote','balsa'].map(k=>'casco-'+k),['onda-calma','onda-praia']);
 let pedeAmostras=null;
 function buscaAmostras(){return pedeAmostras||(pedeAmostras=Promise.all(CURTAS.map(async k=>{for(let q=0;q<3&&!AMOSTRAS[k];q++)try{const x=await fetch(`audio/${k}.mp3`);if(!x.ok)throw 0;const b=await x.arrayBuffer();AMOSTRAS[k]=await new Promise((s,n)=>ac.decodeAudioData(b,s,n))}catch(e){await new Promise(s=>setTimeout(s,2500))}})))}
 // toca uma amostra; devolve false se ela ainda não existe
@@ -74,7 +84,7 @@ function pintaSom(){somMenu();$('bsnd').setAttribute('aria-pressed',!sv.mute);$(
 function painelSom(){pintaSom();$('somp').hidden=false}
 // amostra ao soltar o controle, porque no menu e na pausa não há barco andando
 let proxAmostra=0;
-function ouveVolume(k){if(!ac||sv.mute)return;if(k=='efe')sfx.dock();if(k=='mar')for(let i=0;i<5;i++)gota(i*.13,.03,busMar);
+function ouveVolume(k){if(!ac||sv.mute)return;if(k=='efe')sfx.dock();if(k=='mar'&&AMOSTRAS['onda-calma']&&ac.currentTime>proxAmostra){const t=ac.currentTime,s=ac.createBufferSource(),v=ac.createGain();proxAmostra=t+3;s.buffer=AMOSTRAS['onda-calma'];s.connect(v).connect(busMar);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(VOL_MAR,t+.4);v.gain.setValueAtTime(VOL_MAR,t+2.2);v.gain.linearRampToValueAtTime(0,t+3);s.start(t,8);s.stop(t+3.1)}
  if(k=='bar'&&ac.currentTime>proxAmostra){proxAmostra=ac.currentTime+1.8;const s=ac.createBufferSource(),v=ac.createGain(),t=ac.currentTime;s.buffer=cascoDe('barco');if(!s.buffer)return;s.loop=true;s.loopStart=.5;s.loopEnd=8.5;s.connect(v).connect(busBar);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(FORCA.barco,t+.1);v.gain.setValueAtTime(FORCA.barco,t+1.5);v.gain.linearRampToValueAtTime(0,t+1.8);s.start(t);s.stop(t+1.85)}}
 for(const k of VOLS){$('v'+k).addEventListener('input',e=>{sv.vol[k]=+e.target.value;if(sv.mute&&sv.vol[k]){sv.mute=false;amb()}aplicaVolumes();pintaSom()});$('v'+k).addEventListener('change',()=>{save();audio();ligaTrilha();ouveVolume(k)})}
 $('bsom').addEventListener('click',painelSom);$('bvol').addEventListener('click',painelSom);

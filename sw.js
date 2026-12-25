@@ -2,7 +2,7 @@
 // VERSAO e ARQUIVOS são escritos por `node ferramentas/versao.mjs`: rode antes de cada publicação.
 // Cada arquivo é conferido pelo seu sha256, então uma versão nunca mistura arquivos de outra.
 /*<gerado>*/
-const VERSAO='03bab0db5f',ARQUIVOS={
+const VERSAO='3c7023f4db',ARQUIVOS={
  "assets/atlas.json": "l6Do7IrqWFIz7N3xN21eu0sX2qBq3RyiaZ3gjiW4eBw=",
  "assets/baleia-dorme-escuro.webp": "59inVbm55CQGnKfs1UWPdnws/R5q9j4vdaRX3laFSg0=",
  "assets/baleia-dorme-luz.webp": "M0N0Ph3WMv0D3tIJgvvqf53MsRVQkSe7ye4tdM08JCw=",
@@ -97,6 +97,8 @@ const VERSAO='03bab0db5f',ARQUIVOS={
  "audio/fx-vitoria.mp3": "zKgyYlFxTBxv8o24gODBXx/RXJhLvuml4ac4pHoZGLY=",
  "audio/mar.mp3": "+QAqQwEOmXkozSpn/1WHwKtAX7cIY24ouCGNx+TtRjE=",
  "audio/noite.mp3": "QXjwCGOT4COxgJnR2ZF108NcYMkGA+jS9hxsS9rnsZw=",
+ "audio/onda-calma.mp3": "/q+k6O9kaFs+1h5JlA9/cvKzq5xs9JRckBrCzJZJmDY=",
+ "audio/onda-praia.mp3": "ydIrGenbRYXjalP5Mr6AQmS9k5zgKVCWRjHx0PvmbQw=",
  "audio/semfim.mp3": "OjdpCFcawSYmpGiJcIGh1CvN1tK9rdXJeutwXx6sG2o=",
  "audio/tema.mp3": "7peCRhufPuFvcTG69BPd5L1b8WGahNz/0YoflQlk1D8=",
  "audio/tempestade.mp3": "i8wEaWDYxOIqKDZaVC7FF1fjdIY7jFKfjvTslctNBcA=",
@@ -120,16 +122,16 @@ const VERSAO='03bab0db5f',ARQUIVOS={
  "icones/icone-192.png": "7Ncwc2hclnpoVSl0zCaZ+44AaeF59Ybd+BF1t/CSLq8=",
  "icones/icone-512-maskable.png": "psQU3ndUKKdsMt3RKLRsUIqqgILduYLjE3AcvNGhP84=",
  "icones/icone-512.png": "yhlyG05xl0YD4gIJTT5OLgVXAowF5qPT64OSG6K641g=",
- "index.html": "LZffrtiRdGb1aB2j5VAL7lYPYjx8Ax6APXkboSYIh7Q=",
+ "index.html": "lh6TP0/7jF8HABkyb8si3dMSF46WYM31BM7uOnqxL3Q=",
  "js/arte.js": "L9+xj2VMbEmQNIrZkpCxy9Z0M0P7tPrICEFwRVtpxOc=",
  "js/efeitos.js": "wWOok6xxbJ+PMXMvGNyljIbaXvK814Zdek8V4aRtQxY=",
- "js/jogo.js": "/ABQwyWHXGLHybNHh6MHP38mY5KQ93iVypU8Va5/IlE=",
+ "js/jogo.js": "y8c3yv1OKHlFt6DOOf8ewt7iFr1WafqNNK3s4XORNP4=",
  "js/niveis.js": "OOmh9yIwtm7MYEwEczUwtLuO3yYlAcN1O5Xyadx6+2I=",
  "js/offline.js": "sv8r6hJ9EEZ17u3udHMjuSMekKf9Q3LY7SZWLbIglL4=",
  "js/prologo.js": "OH9GK1gPuwfO005vRYHQ8/8WQORu00/MMno8Dy79YbE=",
  "js/sim.js": "qizl9vP1oCHJdBWtAucEmMMAh1EFh0LNCMNT/Ia25/k=",
  "js/telas.js": "GxdxXrWx4Aak2GV8QWfgjErI+vORcoJxzbLt1DNjLcI=",
- "js/trilha.js": "3DPodbC/vWcd4kPOWL+SV2J1Zxmy5k1lSKHcbAIYSAY=",
+ "js/trilha.js": "BxBhWbpreSahMLOfxjKB56zkjj6l2ttS2nP/asKDI1E=",
  "manifest.webmanifest": "sEtLtkvEOrTq5e9YT+RoLvLAM9HGJFSUv+0+iA71j9M="
 };
 /*</gerado>*/

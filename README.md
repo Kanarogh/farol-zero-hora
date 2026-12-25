@@ -57,3 +57,5 @@ Código, arte, música e história: todos os direitos reservados ao autor. As fo
 ## Créditos do som
 
 Composições próprias, tocadas com os instrumentos gravados do banco [GeneralUser GS](https://www.schristiancollins.com), de S. Christian Collins, de uso livre em música e jogos. O banco não vai neste repositório: veja `arte-fonte/gravados.py`.
+
+Sons do mar: `audio/onda-praia.mp3` vem de [uma gravação de Luftrum](https://freesound.org/people/Luftrum/sounds/48412/) ([CC BY](https://creativecommons.org/licenses/by/3.0/)), editado em laço; `audio/onda-calma.mp3` vem do projeto [Moodist](https://github.com/remvze/moodist), que usa gravações com licença Pixabay ou CC0, também editado em laço.

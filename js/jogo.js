@@ -102,7 +102,7 @@ addEventListener('resize',size);size();
 const avisa=(t,p,s=3.2)=>{hint(t,p);dicaAte=g.t+s};
 // mostra falas se houver e se telas.js souber mostrar; senão segue direto
 function falar(falas,fim){if(typeof dialogo!='function'||!falas||!falas.length)return fim();falando=true;let foi=false;const f=()=>{if(foi)return;foi=true;falando=false;fim()};try{dialogo(falas,f)}catch(e){console.error(e);f()}}
-function start(i,retoma){aim=null;if(i>=NIGHTS.length)i=-1;night=i;mode='play';pausado=falando=false;over=dawn=shake=lento=acum=0;parts=[];apaga();
+function start(i,retoma){if(i<0&&typeof marSemFim=='string')marSemFim=Math.random()<.5?'onda-calma':'onda-praia';aim=null;if(i>=NIGHTS.length)i=-1;night=i;mode='play';pausado=falando=false;over=dawn=shake=lento=acum=0;parts=[];apaga();
  const N=NIGHTS[i];const J=N&&jogo(),M=retoma&&J&&J.meio&&J.meio.n==i&&J.meio.g;if(J){if(!M)delete J.meio;J.t=Date.now();save()}g=M||(N?mkGame(N,sv.dif):mkSemFim(undefined,sv.dif));lives=N?3:g.vidas;show('');$('hint').style.opacity=0;hud();
  const run=g,id=idNoite(i),comeca=()=>{if(g!==run||mode!='play')return;if(N&&!jogo().visto[id]){jogo().visto[id]=1;save()}
   if(typeof tituloNoite=='function')tituloNoite(N?`Noite ${i+1}`:'Noite sem fim',N?N.n:DIF[sv.dif].n);
