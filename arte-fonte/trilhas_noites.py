@@ -18,7 +18,7 @@ def soma(m,d,brilho,dets,vib=.002,a=.3,r=.6,sopro=0,atraso=.35):
         for k in range(1,24):
             if f*k>7000:break
             y+=np.sin(fase*k)*brilho(f*k)/k
-    if sopro:y+=sosfilt(butter(2,[f*.9,min(f*3,9000)],'band',fs=SR,output='sos'),R.normal(size=len(t)))*sopro
+
     return y/len(dets)*env(len(t),a,r)
 def cordas(m,d):return soma(m,d,lambda f:1/(1+(f/1500)**2),(-.005,-.0018,.0012,.0044),.0025,.55,.9)*.55
 def violino(m,d):return soma(m,d,lambda f:1/(1+(f/2300)**2),(-.0022,.0004,.003),.0042,.13,.35)*.62
@@ -26,7 +26,7 @@ def coro(m,d):return soma(m,d,lambda f:.25+np.exp(-((f-480)/260)**2)+.6*np.exp(-
 def flauta(m,d):
     t=T(d+.16);f=hz(m);s=np.minimum(1,t/.45);v=np.sin(2*np.pi*4.9*t);p=2*np.pi*np.cumsum(f*(1+.0035*v*s))/SR
     n=sosfilt(butter(2,[f*.85,f*2.2],'band',fs=SR,output='sos'),R.normal(size=len(t)))
-    return (np.sin(p)+.3*np.sin(2*p+.4)+.12*np.sin(3*p)+.04*np.sin(4*p)+n*.05)*(1+.07*v*s)*env(len(t),.07,.17)*.75
+    return (np.sin(p)+.3*np.sin(2*p+.4)+.12*np.sin(3*p)+.04*np.sin(4*p)+n*.006)*(1+.07*v*s)*env(len(t),.07,.17)*.75
 def piano(m,d,forca=.6):
     """Piano de feltro: ataque macio, agudos morrem antes, duas cordas quase iguais."""
     t=T(max(d,.5)+1.3);f=hz(m);y=np.zeros(len(t))
@@ -43,8 +43,10 @@ def contra(m,d):
     t=T(d+.15);f=hz(m);return sum(np.sin(2*np.pi*f*k*t)*a*np.exp(-t*q) for k,a,q in((1,1,1),(2,.6,1.6),(3,.28,3),(4,.12,5)))*env(len(t),.012,.15)
 def acord(m,d):return sosfilt(butter(1,2600,fs=SR,output='sos'),sanfona(m,d))
 def bumbo():t=T(.5);return np.sin(2*np.pi*np.cumsum(74*(1+.7*np.exp(-t*30)))/SR)*np.exp(-t*9)*env(len(t),.004,.1)+.25*np.sin(2*np.pi*185*t)*np.exp(-t*22)
-def chocalho(d=.09):return ruido(d,3800,8500,42)
 def toque(f=640):t=T(.14);return (np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*2.6*t))*np.exp(-t*42)*env(len(t),.002,.03)
+
+from gravados import usa
+usa(globals(),['cordas','violino','coro','flauta','piano','caixinha','contra','acord'])
 
 # ---------- harmonia ----------
 NOTA={'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11};TIPO={'':(0,4,7),'m':(0,3,7),'7':(0,4,7,10),'m7':(0,3,7,10),'7M':(0,4,7,11),'9':(0,4,7,14)}
@@ -131,11 +133,11 @@ class Noite(Faixa):
                 m=g
                 if q5:m=min((x for x in range(g-7,g+9) if x%12 in acorde(s.cs[i])[0] and x!=g),key=lambda x:abs(x-(g+7)) if g<46 else abs(x-(g-5)))
                 s.som(i*s.bar+q*s.b,inst(m,d*s.b),v*(.75 if q5 else 1),0,rev)
-    def mestre(s,alvo=-18.5,kbps=72):
-        t=T(3.2);ir=np.stack([sosfilt(butter(1,[220,4200],'band',fs=SR,output='sos'),R.normal(size=len(t))) for _ in'lr'],1)*np.exp(-t*2.3)[:,None]*np.minimum(1,t/.012)[:,None];ir/=np.sqrt((ir**2).sum(0))
+    def mestre(s,alvo=-18.5,kbps=128):
+        t=T(3.2);ir=np.stack([sosfilt(butter(1,[220,3000],'band',fs=SR,output='sos'),R.normal(size=len(t))) for _ in'lr'],1)*np.exp(-t*2.3)[:,None]*np.minimum(1,t/.012)[:,None];ir/=np.sqrt((ir**2).sum(0))
         y=s.seco+np.stack([fftconvolve(s.molh[:,c],ir[:,c])[:s.n] for c in(0,1)],1)
         f=lambda x,q,tipo,o=1:sosfilt(butter(o,q,tipo,fs=SR,output='sos'),x,axis=0)
-        y=f(y,45,'high',2);y=.5*y+.75*f(y,300,'high')+.35*f(y,1500,'high');y=f(y,9500,'low') # corpo quente, mas com energia onde o celular fala
+        y=f(y,45,'high',2);y=.62*y+.6*f(y,300,'high');y=f(y,8000,'low') # corpo quente, mas com energia onde o celular fala
         k=int(round(s.dur*SR));volta=y[:k].copy();volta[:s.n-k]+=y[k:]
         def lufs(x):
             r=subprocess.run(['ffmpeg','-hide_banner','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','ebur128','-f','null','-'],input=x.astype('<f4').tobytes(),capture_output=True).stderr.decode();return float(r.split('I:')[-1].split('LUFS')[0])
@@ -153,8 +155,6 @@ def mar():         # partida: violão dedilhado, flauta e depois sanfona
     f.cama(cordas,8,24,.085);f.cama(cordas,4,8,.05)
     f.canta(flauta,0,8,.2,.15);f.canta(acord,8,16,.34,.2,.45,-12);f.canta(piano,8,16,.19,-.1,.5)
     f.canta(flauta,16,24,.2,.15);f.canta(acord,16,24,.16,-.2,.45,-12)
-    for i in range(8,24):
-        for q in(1,3):f.som((i*4+q)*f.b,chocalho(),.035,.35,.2)
     return f.mestre()
 def abismo():      # baleia e gelo: piano de feltro, cordas longas, vozes ao fundo
     f=Noite('abismo');f.dedilha(piano,0,16,.5,[0,1,2,3,2,4,2,1],.15,-.2,.6);f.baixo(contra,0,16,[(0,3.6,0)],.3,38,.2)
@@ -178,8 +178,6 @@ def tempestade():  # piano em ondas de seis notas, violinos; urgência sem barul
     f.dedilha(violao,8,32,1,[None,None,2,None,3,None],.09,.35,.3)
     f.cama(cordas,0,8,.07);f.cama(cordas,8,32,.11);f.cama(coro,16,24,.12);f.cama(coro,24,32,.09)
     f.canta(piano,0,8,.22,.1,.5);f.canta(violino,8,32,.4,.15,.5,0,1.02);f.canta(piano,24,32,.2,.1,.5)
-    for i in range(8,32):
-        for q in(2,5):f.som((i*6+q)*f.b,chocalho(.12),.032,.3,.25)
     return f.mestre()
 def zerohora():    # última noite: a valsa do menu começa sozinha no piano e vai juntando todo mundo; acaba em Ré maior
     f=Noite('zerohora');f.baixo(piano,0,16,[(0,2.7,0)],.28,43,.3);f.baixo(contra,8,32,[(0,2.7,0)],.3)
@@ -201,7 +199,6 @@ def semfim():      # sem fim: violão gingado, kalimba e sanfona
     f.canta(kalimba,16,24,.25,.2,.45);f.canta(flauta,16,24,.14,-.1,.45);f.cama(cordas,8,24,.07)
     f.dedilha(kalimba,8,16,.5,[None,3,None,2,None,4,None,3],.09,.4,.5)
     for i in range(24):
-        for k in range(8):f.som((i*4+k*.5)*f.b,chocalho(.07),.04 if k%2 else .022,.4,.15)
         for q in(0,1.5):f.som((i*4+q)*f.b,bumbo(),.14,0,.1)
         if i>=8:f.som((i*4+3)*f.b,toque(),.035,-.4,.3)
     return f.mestre()

@@ -48,18 +48,23 @@ function vibra(ms){if(sv.semVib||!navigator.vibrate)return;try{navigator.vibrate
 /* ---------- som ----------
    efeitos -> mestre -> compressor. Mar e música tocam contínuos: a luz não mexe neles.
    A música e o som dos barcos andando ficam em trilha.js. */
-let ac,mestre,efx,eco,ruido,mudo=false;
+let ac,mestre,efx,busMus,busMar,busBar,eco,ruido,mudo=false;
+// volumes escolhidos pela pessoa, de 0 a 100; 70 é o ponto em que o som foi mixado
+const VOLS=['mus','mar','bar','efe'];if(!sv.vol||typeof sv.vol!='object')sv.vol={};for(const k of VOLS){const v=sv.vol[k];sv.vol[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):70}
+const ganho=k=>(sv.vol[k]/70)**1.7;
+function aplicaVolumes(){if(!ac)return;for(const[k,b]of[['mus',busMus],['mar',busMar],['bar',busBar],['efe',efx]])b.gain.setTargetAtTime(ganho(k),ac.currentTime,.03)}
 function audio(){
  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){ac=null;return}
   const G=(v,d)=>{const n=ac.createGain();n.gain.value=v;n.connect(d);return n};
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=8;comp.attack.value=.004;comp.release.value=.2;comp.connect(ac.destination);
-  mudo=sv.mute;mestre=G(mudo?0:.8,comp);efx=G(1,mestre);
-  eco=G(.3,mestre);const at=ac.createDelay(1),fb=ac.createGain();at.delayTime.value=.31;fb.gain.value=.38;const ent=ac.createGain();ent.connect(at);at.connect(fb).connect(at);at.connect(eco);eco=ent;
+  mudo=sv.mute;mestre=G(mudo?0:.8,comp);efx=G(ganho('efe'),mestre);busMus=G(ganho('mus'),mestre);busMar=G(ganho('mar'),mestre);busBar=G(ganho('bar'),mestre);
+  eco=G(.3,efx);const at=ac.createDelay(1),fb=ac.createGain();at.delayTime.value=.31;fb.gain.value=.38;const ent=ac.createGain();ent.connect(at);at.connect(fb).connect(at);at.connect(eco);eco=ent;
   ruido=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const d=ruido.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=v*.97+(Math.random()*2-1)*.03;d[i]=v*6}
   const f=ac.sampleRate/4|0;for(let i=0;i<f;i++){const k=i/f;d[i]=d[i]*k+d[d.length-f+i]*(1-k)} // emenda sem estalo
   const s=ac.createBufferSource();s.buffer=ruido;s.loop=true;s.loopEnd=(d.length-f)/ac.sampleRate;
-  const alto=ac.createBiquadFilter(),mar=G(.08,mestre),onda=ac.createOscillator();alto.type='highpass';alto.frequency.value=160;s.connect(alto).connect(mar);s.start();
-  onda.frequency.value=.09;onda.connect(G(.02,mar.gain));onda.start()} // o mar respira devagar
+  // ondas ao longe: só o grave do ruído (dois filtros em 240 Hz), indo e vindo. Sem agudo, não chia; as gotas ficam em trilha.js
+  const f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),mar=G(.05,busMar),onda=ac.createOscillator();for(const x of[f1,f2]){x.type='lowpass';x.frequency.value=240;x.Q.value=.5}s.connect(f1).connect(f2).connect(mar);s.start();
+  onda.frequency.value=.11;onda.connect(G(.045,mar.gain));onda.start()}
  if(ac.state!='running')ac.resume?.().catch(()=>{})}
 // acompanha o botão de som; é chamada a cada quadro pelo laço e também por telas.js
 function amb(){if(!ac||mudo===sv.mute)return;mudo=sv.mute;mestre.gain.setTargetAtTime(mudo?0:.8,ac.currentTime,.02)}
@@ -69,19 +74,21 @@ function chiado(d,v,tipo,f,f2,at=0,ataque=.02,bus){if(!ac||sv.mute||ac.state=='s
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+ataque);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q).connect(g).connect(bus||efx);s.start(t,Math.random()*2);s.stop(t+d+.05)}
 const sino=(f,v,at=0)=>[[1,1,1.9],[2.02,.45,1.2],[2.76,.32,.8],[5.4,.12,.35]].forEach(([k,a,d])=>tone(f*k,d,'sine',v*a,0,at,null,k<2.1));
 const quando={};const pode=(k,ms)=>{const n=performance.now();if(n-(quando[k]||-1e9)<ms)return false;quando[k]=n;return true};
+// bolha: um tom curtinho que sobe, é o que o ouvido entende como água
+const gota=(at,v,bus)=>{const f=330+Math.random()*420;tone(f,.07+Math.random()*.07,'sine',v,f*(1.5+Math.random()*.5),at,bus)};
 const noTom=()=>typeof afina=='function'?afina():1;
 const sfx={
  toque(){if(pode('toque',90))tone(420,.09,'triangle',.05,300)},
- dock(){const f=587.33*noTom();sino(f,.17);sino(f,.11,.34)},
- can(){const k=noTom();tone(392*k,.16,'triangle',.17,523*k);tone(784*k,.3,'sine',.13,0,.12,null,1)},
+ dock(){if(amostra('fx-porto',.8,noTom()))return;const f=587.33*noTom();sino(f,.17);sino(f,.11,.34)},
+ can(){const k=noTom();if(amostra('fx-barril',.8,k))return;tone(392*k,.16,'triangle',.17,523*k);tone(784*k,.3,'sine',.13,0,.12,null,1)},
  wake(k){if(!pode('w'+k,k=='w'?2600:700))return;
   if(k=='w'){for(const[f,to,at,d]of[[140,235,0,1.1],[232,150,1,1.3]]){const o=tone(f,d,'sine',.15,to,at,null,1);tone(f*2.01,d,'sine',.045,to*2.01,at,null,1);if(o){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5;lg.gain.value=5;l.connect(lg).connect(o.frequency);l.start();l.stop(ac.currentTime+at+d)}}}
-  else{chiado(.5,.85,'bandpass',2100,900,0,.09);tone(150,.55,'sawtooth',.05,96)}},
- sink(){for(const f of[87.31,110.5]){tone(f,1.5,'sawtooth',.06,f*.93);tone(f*2,1.3,'triangle',.07,f*1.86)}chiado(1.1,.27,'lowpass',900,140,.1,.08)},
- bolt(){chiado(.12,.28,'highpass',900,500,0,.006);chiado(2,.5,'lowpass',520,60,.05,.03);tone(52,1.4,'sine',.18,30,.04)},
- dry(){tone(330,.9,'triangle',.15,80);chiado(.5,.3,'highpass',1500,700)},
- bonus(){const k=noTom();[587.33,880].forEach((f,i)=>tone(f*k,.22,'triangle',.11,0,.5+i*.09))},
- win(){const k=noTom();[293.66,440,587.33,659.26,880].forEach((f,i)=>tone(f*k,1.3,'triangle',.11,0,i*.14,null,1))}}; // Ré, Lá e Mi: combina com o fim de todas as trilhas
+  else if(!amostra('fx-serpente',.75)){tone(310,.5,'triangle',.1,120);tone(150,.55,'sawtooth',.05,96);chiado(.35,.16,'bandpass',1300,600,0,.09)}},
+ sink(){if(amostra('fx-naufragio',.9)){for(let i=0;i<7;i++)gota(.25+i*.11+Math.random()*.06,.05,efx);return}for(const f of[87.31,110.5]){tone(f,1.5,'sawtooth',.06,f*.93);tone(f*2,1.3,'triangle',.07,f*1.86)}chiado(1.1,.24,'lowpass',520,110,.1,.08);for(let i=0;i<7;i++)gota(.25+i*.11+Math.random()*.06,.05,efx)},
+ bolt(){chiado(2,.5,'lowpass',520,60,.05,.03);tone(52,1.4,'sine',.18,30,.04)},
+ dry(){if(amostra('fx-oleo',.8))return;tone(330,.9,'triangle',.15,80)},
+ bonus(){const k=noTom();if(amostra('fx-bonus',.7,k,null,.4))return;[587.33,880].forEach((f,i)=>tone(f*k,.22,'triangle',.11,0,.5+i*.09))},
+ win(){const k=noTom();if(amostra('fx-vitoria',.9,k))return;[293.66,440,587.33,659.26,880].forEach((f,i)=>tone(f*k,1.3,'triangle',.11,0,i*.14,null,1))}}; // Ré, Lá e Mi: combina com o fim de todas as trilhas
 
 /* ---------- estado ---------- */
 let mode='home',night=0,g,beam=null,aim=null,over=0,dawn=0,parts=[],shake=0,W,H,S,OX,OY,x0,x1,y0,clock=0,waves=[],rain=[],lives=3,

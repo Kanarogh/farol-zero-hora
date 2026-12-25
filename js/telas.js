@@ -7,7 +7,7 @@ const nomeDe=q=>q=='nina'?nomeDoJogo():typeof PERS!='undefined'&&PERS[q]?PERS[q]
 const poePausa=v=>{try{pausado=v}catch(e){}};
 const ico=(n,cl='',st='')=>`<svg class="${cl}" style="${st}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const luzes=(n,atraso)=>[0,1,2].map(i=>ico('luz',i<n?'on':'',atraso&&i<n?`animation-delay:${.35+i*.4}s`:'')).join('');
-const show=id=>{for(const s of['home','nights','end','pausa','salvos','novo','perso'])$(s).hidden=s!=id;$('fala').hidden=true;falaAtual?.para();falaAtual=null;if(typeof prologando!='undefined'&&prologando){prologando.para();prologando=null}document.body.classList.remove('conversa');$('hud').hidden=id!=''&&id!='end';frotaDe=''};
+const show=id=>{for(const s of['home','nights','end','pausa','salvos','novo','perso','somp'])$(s).hidden=s!=id;$('fala').hidden=true;falaAtual?.para();falaAtual=null;if(typeof prologando!='undefined'&&prologando){prologando.para();prologando=null}document.body.classList.remove('conversa');$('hud').hidden=id!=''&&id!='end';frotaDe=''};
 /* ---------- abertura ---------- */
 function home(){mode='home';poePausa(false);beam=aim=null;amb(false);g=mkGame(DEMO);dawn=0;parts=[];efeitos=[];$('hint').innerHTML='';show('home');
  // sem partida no nível atual, mostra a última que foi jogada
@@ -86,7 +86,7 @@ function dialogo(falas,aoTerminar){const fim=aoTerminar||(()=>{});if(!falas||!fa
 $('fala').addEventListener('click',e=>{if(!falaAtual)return;audio();e.target.closest('#pula')?falaAtual.acaba():falaAtual.segue()});
 addEventListener('keydown',e=>{if(falaAtual&&(e.key==' '||e.key=='Enter')&&e.target.id!='pula'){e.preventDefault();falaAtual.segue()}else if(e.key=='Escape'&&mode=='play'&&!over)$('pausa').hidden?pausa():continua()});
 /* ---------- pausa ---------- */
-const chaves=()=>{$('bsnd').setAttribute('aria-pressed',!sv.mute);$('bvib').setAttribute('aria-pressed',!sv.semVib)};
+const chaves=()=>{$('bvib').setAttribute('aria-pressed',!sv.semVib)};
 function pausa(){if(mode!='play'||over||falaAtual)return;poePausa(true);amb(false);$('pnoite').textContent=(night<0?'Noite sem fim':`Noite ${night+1}: ${NIGHTS[night].n}`)+`, ${DIF[sv.dif].n.toLowerCase()}`;$('bretry').textContent=night<0?'Recomeçar':'Recomeçar a noite';$('bvib').hidden=!navigator.vibrate;$('bvib').parentNode.style.gridTemplateColumns=navigator.vibrate?'':'1fr';chaves();$('pausa').hidden=false}
 const continua=()=>{$('pausa').hidden=true;poePausa(false)};
 const NIVEL=['Mais óleo e monstros lentos, quase de pijama','Nem moleza nem castigo: o jogo como foi pensado','Pouco óleo e monstros rápidos, de mau humor'];
@@ -116,6 +116,6 @@ const click=(id,f)=>$(id).addEventListener('click',()=>{audio();f()});
 click('play',()=>{if(!temProgresso(jogo())&&!jogo().novo)return novoJogo();const m=jogo().meio;start(m?m.n:nextNight(),true)});click('tonights',nights);click('endless',()=>start(-1));click('back',home);click('bnovo',novoJogo);click('bsalvos',()=>{apagar=0;salvos()});click('sback',home);click('nvolta',home);
 click('ncomeca',escolheHeroi);click('pvolta',()=>{show('novo');$('home').hidden=false;pintaNovo()});
 click('bpausa',pausa);click('bcont',continua);click('bretry',()=>{continua();start(night)});click('bmenu',home);click('bmapa',nights);
-click('bsnd',()=>{sv.mute=!sv.mute;chaves();save()});click('bvib',()=>{sv.semVib=!sv.semVib;chaves();save();if(!sv.semVib&&typeof vibra=='function')vibra(30)});
+click('bvib',()=>{sv.semVib=!sv.semVib;chaves();save();if(!sv.semVib&&typeof vibra=='function')vibra(30)});
 click('e1',()=>over==1?start(night==NIGHTS.length-1?-1:proximaNoite(night)):start(night));click('e2',()=>over==1&&night>=0?nights():home());
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){audio();start(+b.dataset.i,true)}});

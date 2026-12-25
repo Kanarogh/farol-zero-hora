@@ -18,7 +18,7 @@ def arquivos():
   for k,d in dur.items():
     a=f'{RAIZ}/audio/{k}.mp3';x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',a,'-ac','1','-ar','44100','-f','f32le','-'],capture_output=True).stdout,'<f4');n=round(float(d)*44100)
     v=x[:n].copy();c=x[n:2*n];v[:len(c)]+=c;D=np.abs(np.diff(np.r_[v[-441:],v[:441]]));r=lambda s:db(np.sqrt((s**2).mean()))
-    ok(f'arquivo {k}',len(x)>n+44100 and D[430:452].max()<=np.abs(np.diff(v)).max() and abs(x).max()<.9 and os.path.getsize(a)<610000,
+    ok(f'arquivo {k}',len(x)>n+44100 and D[430:452].max()<=np.abs(np.diff(v)).max() and abs(x).max()<.9 and os.path.getsize(a)<1050000,
       f"{os.path.getsize(a)//1000} KB, pico {abs(x).max():.2f}, 300 a 4000 Hz: {100*(banda(v,300,4000,44100)/banda(v,0,22050,44100))**2:.0f}%, salto na emenda {D[430:452].max():.3f} (maior normal {np.abs(np.diff(v)).max():.3f}), fim {r(v[-22050:])} dB, começo {r(v[:22050])} dB")
 async def main():
   arquivos()
@@ -30,7 +30,7 @@ async def main():
     await pg.route('**/*google*',lambda r:r.abort());await pg.goto(f'http://127.0.0.1:{PORTA}/');await pg.wait_for_function("typeof last!='undefined'&&last>0");await pg.wait_for_timeout(500)
     await pg.tap('#porta');await pg.wait_for_function("ac.state=='running'&&trilhaAtual=='tema'&&TRILHAS.tema.src.length",timeout=9000);await E(GRAVA);sr=await E("ac.sampleRate")
     x=np.array((await E("grava([mestre],2)"))[0]);ok('menu toca',db(x.std())>-40,f'{db(x.std())} dB')
-    await E("vz=0;const _t=tone;tone=function(...a){vz++;return _t(...a)};0")
+    await E("vz=0;const _t=amostra;amostra=function(...a){vz++;return _t(...a)};0")
     await pg.tap('#play');await pg.tap('#ncomeca');await pg.tap('#cvai');await pg.wait_for_timeout(150);await pg.tap('#ppula');await pg.wait_for_timeout(1600);r=await E("[trilhaAtual,vz]");ok('conversa com vozes',r[0]=='conversa' and r[1]>5,r)
     await pg.tap('#pula');await pg.wait_for_function("trilhaAtual=='mar'&&TRILHAS.mar.src.length",timeout=9000)
     # o mesmo trecho da música, com a luz apagada e depois com a luz piscando, sem barco no mar
@@ -54,8 +54,8 @@ async def main():
         await E("sv.mute=true");await pg.wait_for_timeout(250);r=await E("[[...VOZES.values()].every(z=>z.alvo==0),mestre.gain.value]");ok('calado no mudo',r[0] and r[1]<.01,r);await E("sv.mute=false")
       await E("clearInterval(segue);apaga()")
     r=await E("(async()=>{start(-1);over=0;g=mkGame({oil:99,b:[0,1,2,3].map(i=>[[150+i*16,300],[150+i*16,120]])});const i=setInterval(()=>{aim={x:175,y:280};pid=99},16);await new Promise(r=>setTimeout(r,500));const n=g.boats.filter(o=>o.lit).length,z=[...VOZES.values()].map(z=>+z.alvo.toFixed(2)).filter(Boolean);clearInterval(i);home();await new Promise(r=>setTimeout(r,200));return[n,z,[...VOZES.values()].every(z=>z.alvo==0)]})()");ok('no máximo 3 vozes, volume dividido',r[0]==4 and len(r[1])==3 and r[2],r)
-    r=await E("Object.keys(RECEITA).map(k=>{const t=performance.now(),d=fazCasco(k).getChannelData(0),N=d.length;let m=0;for(let i=1;i<N;i++)m=Math.max(m,Math.abs(d[i]-d[i-1]));return[k,Math.round(performance.now()-t)+' ms',+Math.abs(d[0]-d[N-1]).toFixed(3),+m.toFixed(3)]})");ok('laço dos barcos sem estalo',all(x[2]<=x[3] for x in r),r)
-    await pg.tap('#bsom');await pg.wait_for_timeout(500);x=np.array((await E("grava([mestre],1)"))[0]);ok('botão de som cala tudo',abs(x).max()<.002);await pg.tap('#bsom')
+    r=await E("Object.keys(FORCA).map(k=>{const b=cascoDe(k),d=b.getChannelData(0),R=b.sampleRate,a=.5*R|0,z=8.5*R|0;let m=0;for(let i=1;i<d.length;i++)m=Math.max(m,Math.abs(d[i]-d[i-1]));return[k,+Math.abs(d[a]-d[z]).toFixed(3),+m.toFixed(3)]})");ok('laço dos barcos sem estalo',all(x[1]<=x[2] for x in r),r);ok('todas as amostras chegaram',await E("CURTAS.every(k=>AMOSTRAS[k])"))
+    await pg.tap('#bsom');await pg.tap('#bsnd');await pg.wait_for_timeout(500);x=np.array((await E("grava([mestre],1)"))[0]);ok('botão de som cala tudo',abs(x).max()<.002);await pg.tap('#bsnd');await pg.tap('#vfecha')
     await pg.wait_for_timeout(500);await E("TRILHAS.tema.prox=ac.currentTime+.6");await pg.wait_for_timeout(1000);ok('volta agendada',await E("TRILHAS.tema.prox-ac.currentTime>50"));ok('sem erros',not er,er)
   finally:s.terminate()
   print('FALHAS:',falhas or 'nenhuma');sys.exit(1 if falhas else 0)

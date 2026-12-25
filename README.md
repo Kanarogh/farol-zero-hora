@@ -53,3 +53,7 @@ A versão nova baixa em segundo plano e entra na abertura seguinte do jogo, nunc
 ## Direitos
 
 Código, arte, música e história: todos os direitos reservados ao autor. As fontes têm licença própria (SIL Open Font License 1.1, em `fontes/`).
+
+## Créditos do som
+
+Composições próprias, tocadas com os instrumentos gravados do banco [GeneralUser GS](https://www.schristiancollins.com), de S. Christian Collins, de uso livre em música e jogos. O banco não vai neste repositório: veja `arte-fonte/gravados.py`.

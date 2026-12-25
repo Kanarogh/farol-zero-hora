@@ -33,7 +33,7 @@ function prologo(fim){const el=$('prologo'),cn=$('pcena'),q=cn.getContext('2d'),
  const completa=()=>{clearInterval(tm);n=PROLOGO[i].t.length;tx.textContent=PROLOGO[i].t;el.classList.add('pronto')};
  const acaba=()=>{if(!vivo)return;vivo=false;clearInterval(tm);prologando=null;el.hidden=true;fim()};
  const segue=()=>{if(i>=0&&n<PROLOGO[i].t.length)return completa();if(++i>=PROLOGO.length)return acaba();n=0;t0=performance.now();el.classList.remove('pronto');cn.classList.remove('entra');void cn.offsetWidth;cn.classList.add('entra');
-  $('ppontos').innerHTML=PROLOGO.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');if(i==3&&typeof tone=='function')tone(98,2.2,'triangle',.12,0,0,null,1);
+  $('ppontos').innerHTML=PROLOGO.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');if(i==3)amostra('fx-buzina',.5,.84);
   const s=PROLOGO[i].t,v=document.createTextNode(''),r=document.createElement('span');tx.textContent='';r.textContent=s;tx.append(v,r);if(calmo)return completa();
   tm=setInterval(()=>{v.data=s.slice(0,++n);r.textContent=s.slice(n);if(n>=s.length)completa()},24)};
  const quadro=()=>{if(!vivo||prologando!==eu)return;const w=cn.clientWidth,h=cn.clientHeight,d=Math.min(2,devicePixelRatio||1);if(w&&h){if(cn.width!=Math.round(w*d)||cn.height!=Math.round(h*d)){cn.width=Math.round(w*d);cn.height=Math.round(h*d)}

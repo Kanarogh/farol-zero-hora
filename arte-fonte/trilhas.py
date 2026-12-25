@@ -1,5 +1,6 @@
 # Trilhas originais do Farol Zero Hora, sintetizadas do zero: menu, conversa e prólogo. As das noites ficam em trilhas_noites.py.
 # Uso: python3 arte-fonte/trilhas.py
+import sys,os as _o;sys.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
 import numpy as np, subprocess, os, json
 from scipy.signal import fftconvolve, butter, sosfilt, lfilter
 SR=44100; R=np.random.default_rng(5); hz=lambda m:440*2**((m-69)/12)
@@ -33,19 +34,21 @@ def pad(m,d):
 def assobio(m,d):
     t=T(d+.1);f=hz(m)*(1+.006*np.sin(2*np.pi*5.4*t)*np.minimum(1,t/.3));ph=2*np.pi*np.cumsum(f)/SR
     n=sosfilt(butter(2,[hz(m)*.9,hz(m)*1.1],'band',fs=SR,output='sos'),R.normal(size=len(t)))
-    return (np.sin(ph)+.1*np.sin(2*ph)+n*.18)*env(len(t),.06,.12)*.8
+    return (np.sin(ph)+.1*np.sin(2*ph)+n*.02)*env(len(t),.06,.12)*.8
 def ruido(d,lo,hi,dec):
     t=T(d);return sosfilt(butter(2,[lo,hi],'band',fs=SR,output='sos'),R.normal(size=len(t)))*np.exp(-t*dec)*env(len(t),.004,.03)
+from gravados import usa
+usa(globals(),['violao','kalimba','marimba','sanfona','baixo','pad','assobio'])
 class Faixa:
     def __init__(s,nome,dur):s.nome=nome;s.dur=dur;s.n=int((dur+4.5)*SR);s.seco=np.zeros((s.n,2));s.molh=np.zeros((s.n,2))
     def toca(s,t,y,v,pan=0,rev=.3):
         i=int((t+R.uniform(0,.007))*SR);y=y[:s.n-i]*v;L=np.cos((pan+1)*np.pi/4);D=np.sin((pan+1)*np.pi/4);st=np.stack([y*L,y*D],1)
         s.seco[i:i+len(y)]+=st;s.molh[i:i+len(y)]+=st*rev
-    def grava(s,kb=88):
-        t=T(2.6);ir=np.stack([sosfilt(butter(1,[180,5200],'band',fs=SR,output='sos'),R.normal(size=len(t))) for _ in'lr'],1)*np.exp(-t*2.6)[:,None];ir/=np.sqrt((ir**2).sum(0))
+    def grava(s,kb=128):
+        t=T(2.6);ir=np.stack([sosfilt(butter(1,[180,3000],'band',fs=SR,output='sos'),R.normal(size=len(t))) for _ in'lr'],1)*np.exp(-t*2.6)[:,None];ir/=np.sqrt((ir**2).sum(0))
         w=np.stack([fftconvolve(s.molh[:,c],ir[:,c])[:s.n] for c in(0,1)],1);y=s.seco+w
         y=sosfilt(butter(2,32,'high',fs=SR,output='sos'),y,axis=0);hp=lambda x,f:sosfilt(butter(1,f,'high',fs=SR,output='sos'),x,axis=0)
-        y=.42*y+1.0*hp(y,420)+.9*hp(y,1800) # mixagem para alto-falante de celular
+        y=.62*y+.6*hp(y,320);y=sosfilt(butter(1,8000,'low',fs=SR,output='sos'),y,axis=0) # mixagem para alto-falante de celular
         k=int(s.dur*SR);corpo=y[:k].copy();corpo[:s.n-k]+=y[k:]
         g=min(.085/np.sqrt((hp(corpo,350)**2).mean()),.15/np.sqrt((corpo**2).mean()));y*=g;y=np.tanh(y*1.05)/1.05;y[-int(.5*SR):]*=np.linspace(1,0,int(.5*SR))[:,None]
         pico=abs(y).max();print(s.nome,'dur',round(s.dur,3),'pico',round(pico,2),'rms',round(float(np.sqrt((corpo**2).mean())*g),3))
@@ -65,7 +68,6 @@ def tema():
         f.toca(t,violao(n[1],b),.13,-.35,.25)
         if i%2==0:
             for x in n[1:3]:f.toca(t,pad(x,bar*(2 if i+1<32 and (A+B)[i+1]==c else 1)),.12,0,.5)
-        for q in(1,2):f.toca(t+q*b,ruido(.09,3500,9000,45),.05,.3,.2)
         p=0
         for x,d in m:
             if i<16:f.toca(t+p*b,kalimba(x,d*b),.42,.18,.5)
@@ -84,9 +86,6 @@ def conversa():
         for q,x in enumerate([n[0],n[1]-12,n[0]+(12 if n[0]<42 else 0),pr+(1 if q0(i) else -1)]):f.toca(t+q*b,baixo(x,b*.8),.42,0,.06)
         for q in(.5,1.5,2.5,3.5):
             for j,x in enumerate(n[1:]):f.toca(t+q*b+sw,marimba(x,b),.26 if q in(1.5,3.5) else .18,-.3+.2*j,.25)
-        for q in range(4):
-            f.toca(t+q*b,ruido(.16,2500,8000,22),.05 if q%2 else .03,.35,.15)
-            f.toca(t+(q+.5)*b+sw,ruido(.05,4500,10000,60),.03,.35,.15)
         for q,x,d in mel.get(i,[]):f.toca(t+q*b+(sw if q%1 else 0),assobio(x,d*b*.9),.24,.1,.55)
     return f.grava()
 q0=lambda i:i%2
@@ -102,6 +101,5 @@ def noite():
             if k%8 in(3,7) and i%2==0 or k==15:continue
             x=arp[i][[0,1,2,3,2,1,2,1][k%8]];f.toca(t+k*b/2,kalimba(x,b),(.2,.12)[k%2]*(1 if k<8 else .8),.45*np.sin(k*1.3),.7)
         for q,x in sinos.get(i,[]):f.toca(t+q*b,kalimba(x,2),.1,-.5,1.1)
-        for q in(0,4):f.toca(t+q*b,ruido(1.6,300,1400,1.8),.035,-.3,.4)
     return f.grava()
 if __name__=='__main__':print(json.dumps({'tema':tema(),'conversa':conversa(),'noite':noite()}))
