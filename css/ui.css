@@ -174,3 +174,10 @@ body.conversa #hud,body.conversa #hint{visibility:hidden}
 #vols input:focus-visible{outline:3px solid var(--creme);border-radius:12px}
 @media(max-height:680px){#somp .folha{gap:7px;padding-block:14px 8px}#vols label{margin-top:0}#vols input{height:40px}}
 #versao{color:var(--macio);font-size:14px;margin-top:-8px}
+
+/* instalar */
+#binst{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:58px;min-height:58px;padding:5px 0 4px;display:grid;justify-items:center;gap:2px;background:#0f3640d9;border:2px solid var(--tinta);border-radius:14px;font:700 13px/1 var(--texto);letter-spacing:0;color:#ffd37a;z-index:2}#binst[hidden]{display:none}
+#binst svg,#ipassos svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.porta #binst{visibility:hidden}
+#instalar{justify-content:center;background:#06181ec8;z-index:7;overflow:auto}#instalar .folha{margin:auto;flex:none}
+#ipassos{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}#ipassos li{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}#ipassos span{width:46px;height:46px;border-radius:12px;background:var(--ouro);color:#2a1604;border:3px solid var(--tinta);display:grid;place-items:center}
+#ipassos p{margin:0;color:var(--creme);font-size:17px;line-height:1.3}#inota{font-size:16px;line-height:1.3;color:var(--ouro)!important}

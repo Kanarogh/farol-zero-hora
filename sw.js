@@ -2,7 +2,7 @@
 // VERSAO e ARQUIVOS são escritos por `node ferramentas/versao.mjs`: rode antes de cada publicação.
 // Cada arquivo é conferido pelo seu sha256, então uma versão nunca mistura arquivos de outra.
 /*<gerado>*/
-const VERSAO='7cd3093ac9',ARQUIVOS={
+const VERSAO='c726b8cc0f',ARQUIVOS={
  "assets/atlas.json": "l6Do7IrqWFIz7N3xN21eu0sX2qBq3RyiaZ3gjiW4eBw=",
  "assets/baleia-dorme-escuro.webp": "59inVbm55CQGnKfs1UWPdnws/R5q9j4vdaRX3laFSg0=",
  "assets/baleia-dorme-luz.webp": "M0N0Ph3WMv0D3tIJgvvqf53MsRVQkSe7ye4tdM08JCw=",
@@ -110,7 +110,7 @@ const VERSAO='7cd3093ac9',ARQUIVOS={
  "audio/voz-nina.mp3": "n4rFhH7Y/JU/IlqtP5lR68pXzo/t9E+DeORwDjaRlxQ=",
  "audio/voz-tito.mp3": "iyVimRFVhNnwdmC0w9FhTa5hdok0oGd6wc9sx+lAdn4=",
  "audio/zerohora.mp3": "+s2bdvCUevWf7A84hozSe/DCt6SvxdFzr7kVwOMRbZQ=",
- "css/ui.css": "+DFTOejWpdBuhOTDu58+rLzAgAcVmjwUaMdC7b414sQ=",
+ "css/ui.css": "FYJv34LuK8DeYts2X7bHJCBGA0xHaAGRXVznVzRLc7M=",
  "fontes/alegreya-sans-latin-500-italic.woff2": "mq5PGPG8eu6vhMyy12vHpd4H3+rn3WbvAcjzKqtuGa8=",
  "fontes/alegreya-sans-latin-500-normal.woff2": "VbYdIsx6/QvKlNF6hPDpKWO49SFtv73lay9s9TDJst0=",
  "fontes/alegreya-sans-latin-700-normal.woff2": "Ws0ZpYhhTSPlK3QaId2FVReKtJMsMZXG2PtLKW+ErK4=",
@@ -122,15 +122,16 @@ const VERSAO='7cd3093ac9',ARQUIVOS={
  "icones/icone-192.png": "7Ncwc2hclnpoVSl0zCaZ+44AaeF59Ybd+BF1t/CSLq8=",
  "icones/icone-512-maskable.png": "psQU3ndUKKdsMt3RKLRsUIqqgILduYLjE3AcvNGhP84=",
  "icones/icone-512.png": "yhlyG05xl0YD4gIJTT5OLgVXAowF5qPT64OSG6K641g=",
- "index.html": "vtmqHUGa7XArh4vHZCKf5x+QMUuyicwn6KAoe0ZSAi0=",
+ "index.html": "eNMI/j0mLm+aBUJvhuuujjS6dQtA2sZJdJTUr4vv1x8=",
  "js/arte.js": "l4hBc1GUSSncmr3u2WIAmzyjQgIh0JDGHQIKpndb0+g=",
  "js/efeitos.js": "wWOok6xxbJ+PMXMvGNyljIbaXvK814Zdek8V4aRtQxY=",
+ "js/instala.js": "W7y2E5Q/PkcyWxdVZmDPkBHPbX5MJfm4HzlYv9+Zhyk=",
  "js/jogo.js": "y8c3yv1OKHlFt6DOOf8ewt7iFr1WafqNNK3s4XORNP4=",
  "js/niveis.js": "OOmh9yIwtm7MYEwEczUwtLuO3yYlAcN1O5Xyadx6+2I=",
- "js/offline.js": "sv8r6hJ9EEZ17u3udHMjuSMekKf9Q3LY7SZWLbIglL4=",
+ "js/offline.js": "yYK33CWAzVxeKh9hmDtGKbL8u5bGx7drEWtGyOU0eNE=",
  "js/prologo.js": "OH9GK1gPuwfO005vRYHQ8/8WQORu00/MMno8Dy79YbE=",
  "js/sim.js": "qizl9vP1oCHJdBWtAucEmMMAh1EFh0LNCMNT/Ia25/k=",
- "js/telas.js": "GxdxXrWx4Aak2GV8QWfgjErI+vORcoJxzbLt1DNjLcI=",
+ "js/telas.js": "aQUH12mb57tRcibkA28IPCWuWK8ZVnkMdNr26Is/fJ4=",
  "js/trilha.js": "BxBhWbpreSahMLOfxjKB56zkjj6l2ttS2nP/asKDI1E=",
  "manifest.webmanifest": "sEtLtkvEOrTq5e9YT+RoLvLAM9HGJFSUv+0+iA71j9M="
 };

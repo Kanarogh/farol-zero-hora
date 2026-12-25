@@ -50,6 +50,7 @@
 <div id="hint" aria-live="polite"></div>
 
 <section id="home" class="scr">
+  <button id="binst" hidden aria-label="Instalar o jogo"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Instalar</span></button>
   <button id="bsom"><svg><use href="#i-som"/></svg></button>
   <h1><img src="assets/logo.webp" alt="Farol Zero Hora" width="446" height="262"></h1>
   <p>O tempo só passa onde a sua luz bate. Sem pressão.</p>
@@ -64,6 +65,8 @@
   <div id="herois" role="group" aria-label="Personagem"></div>
   <label for="pnome">Seu nome</label><input id="pnome" name="apelido" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
   <button class="go" id="cvai">Começar a história</button><button type="button" class="fio" id="pvolta">Voltar</button></form></section>
+<section id="instalar" class="scr" hidden role="dialog" aria-label="Instalar o jogo"><div class="folha"><h2>Instalar o jogo</h2><ol id="ipassos"></ol><p id="inota"></p>
+  <button class="alt" id="icopia">Copiar o link</button><button class="go" id="ifecha">Entendi</button></div></section>
 <section id="somp" class="scr" hidden role="dialog" aria-label="Som e volume"><div class="folha"><h2>Volume</h2>
   <div id="vols">
    <label for="vmus">Música<b id="nmus"></b></label><input type="range" id="vmus" min="0" max="100" step="5">
@@ -72,7 +75,7 @@
    <label for="vefe">Efeitos e vozes<b id="nefe"></b></label><input type="range" id="vefe" min="0" max="100" step="5">
   </div>
   <button class="chave" id="bsnd"><svg><use href="#i-som"/></svg><span>Som ligado</span></button>
-  <button class="go" id="vfecha">Pronto</button><button class="fio" id="vpadrao">Voltar ao padrão</button><small id="versao">Versão 2.8. Som do mar: Luftrum (CC BY) e Moodist</small></div></section>
+  <button class="go" id="vfecha">Pronto</button><button class="fio" id="vpadrao">Voltar ao padrão</button><small id="versao">Versão 2.9. Som do mar: Luftrum (CC BY) e Moodist</small></div></section>
 <section id="salvos" class="scr" hidden><header><button id="sback" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Jogos salvos</h2></header><div id="lista"></div></section>
 <section id="prologo" hidden aria-label="Prólogo"><canvas id="pcena" class="entra" aria-hidden="true"></canvas><button id="ppula">Pular</button><div id="ppapel"><p id="ptxt" aria-live="polite"></p><div id="ppe"><span id="ppontos"></span><b>Toque para continuar</b></div></div></section>
 <section id="nights" class="scr" hidden>
@@ -99,5 +102,6 @@
 <script src="js/prologo.js"></script>
 <script src="js/jogo.js"></script>
 <script src="js/trilha.js"></script>
+<script src="js/instala.js"></script>
 </body>
 </html>

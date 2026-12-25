@@ -7,7 +7,7 @@ const nomeDe=q=>q=='nina'?nomeDoJogo():typeof PERS!='undefined'&&PERS[q]?PERS[q]
 const poePausa=v=>{try{pausado=v}catch(e){}};
 const ico=(n,cl='',st='')=>`<svg class="${cl}" style="${st}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const luzes=(n,atraso)=>[0,1,2].map(i=>ico('luz',i<n?'on':'',atraso&&i<n?`animation-delay:${.35+i*.4}s`:'')).join('');
-const show=id=>{for(const s of['home','nights','end','pausa','salvos','novo','perso','somp'])$(s).hidden=s!=id;$('fala').hidden=true;falaAtual?.para();falaAtual=null;if(typeof prologando!='undefined'&&prologando){prologando.para();prologando=null}document.body.classList.remove('conversa');$('hud').hidden=id!=''&&id!='end';frotaDe=''};
+const show=id=>{for(const s of['home','nights','end','pausa','salvos','novo','perso','somp','instalar'])$(s).hidden=s!=id;$('fala').hidden=true;falaAtual?.para();falaAtual=null;if(typeof prologando!='undefined'&&prologando){prologando.para();prologando=null}document.body.classList.remove('conversa');$('hud').hidden=id!=''&&id!='end';frotaDe=''};
 /* ---------- abertura ---------- */
 function home(){mode='home';poePausa(false);beam=aim=null;amb(false);g=mkGame(DEMO);dawn=0;parts=[];efeitos=[];$('hint').innerHTML='';show('home');
  // sem partida no nível atual, mostra a última que foi jogada
