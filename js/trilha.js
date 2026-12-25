@@ -39,10 +39,7 @@ function trilha(){if(!ac||!trilhaOn||ac.state!='running')return;const t=ac.curre
   if(toca&&m.alvo!=v){m.vol.gain.setTargetAtTime(v,t,.35);m.alvo=v}
   if((toca||t<m.sai)&&t>m.prox-.4){const s=ac.createBufferSource();s.buffer=m.buf;s.playbackRate.value=m.rit;s.v=ac.createGain();s.connect(s.v).connect(m.vol);const a=Math.max(t,m.prox);s.start(a);m.src=m.src.slice(-1);m.src.push(s);m.prox=a+m.dur/m.rit}
   if(!toca&&m.src.length&&t>=m.sai)para()}
- trilhaAtual=q;somBarcos(t);somAgua(t)}
-// marolinha: de vez em quando, um punhado de bolhas baixinhas
-let proxAgua=0;
-function somAgua(t){if(t<proxAgua)return;proxAgua=t+1.6+Math.random()*3.2;const n=1+Math.random()*3|0;for(let i=0;i<n;i++)gota(i*(.1+Math.random()*.14),.016+Math.random()*.014,busMar)}
+ trilhaAtual=q;somBarcos(t)}
 
 /* ---------- amostras curtas: efeitos, vozes e motores ----------
    Geradas por arte-fonte/efeitos_som.py com instrumentos gravados. Se alguma não chegar, jogo.js usa um som sintetizado. */

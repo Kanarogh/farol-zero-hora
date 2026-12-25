@@ -173,3 +173,4 @@ body.conversa #hud,body.conversa #hint{visibility:hidden}
 #vols input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--creme);border:3px solid var(--tinta)}
 #vols input:focus-visible{outline:3px solid var(--creme);border-radius:12px}
 @media(max-height:680px){#somp .folha{gap:7px;padding-block:14px 8px}#vols label{margin-top:0}#vols input{height:40px}}
+#versao{color:var(--macio);font-size:14px;margin-top:-8px}

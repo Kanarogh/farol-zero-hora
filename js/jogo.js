@@ -46,7 +46,7 @@ globalThis.proximaNoite=i=>i+1<NIGHTS.length&&liberada(i+1)?i+1:nextNight();
 function vibra(ms){if(sv.semVib||!navigator.vibrate)return;try{navigator.vibrate(ms)}catch(e){}}
 
 /* ---------- som ----------
-   efeitos -> mestre -> compressor. Mar e música tocam contínuos: a luz não mexe neles.
+   efeitos -> mestre -> compressor. A música toca contínua: a luz não mexe neles.
    A música e o som dos barcos andando ficam em trilha.js. */
 let ac,mestre,efx,busMus,busMar,busBar,eco,ruido,mudo=false;
 // volumes escolhidos pela pessoa, de 0 a 100; 70 é o ponto em que o som foi mixado
@@ -60,11 +60,7 @@ function audio(){
   mudo=sv.mute;mestre=G(mudo?0:.8,comp);efx=G(ganho('efe'),mestre);busMus=G(ganho('mus'),mestre);busMar=G(ganho('mar'),mestre);busBar=G(ganho('bar'),mestre);
   eco=G(.3,efx);const at=ac.createDelay(1),fb=ac.createGain();at.delayTime.value=.31;fb.gain.value=.38;const ent=ac.createGain();ent.connect(at);at.connect(fb).connect(at);at.connect(eco);eco=ent;
   ruido=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const d=ruido.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=v*.97+(Math.random()*2-1)*.03;d[i]=v*6}
-  const f=ac.sampleRate/4|0;for(let i=0;i<f;i++){const k=i/f;d[i]=d[i]*k+d[d.length-f+i]*(1-k)} // emenda sem estalo
-  const s=ac.createBufferSource();s.buffer=ruido;s.loop=true;s.loopEnd=(d.length-f)/ac.sampleRate;
-  // ondas ao longe: só o grave do ruído (dois filtros em 240 Hz), indo e vindo. Sem agudo, não chia; as gotas ficam em trilha.js
-  const f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),mar=G(.05,busMar),onda=ac.createOscillator();for(const x of[f1,f2]){x.type='lowpass';x.frequency.value=240;x.Q.value=.5}s.connect(f1).connect(f2).connect(mar);s.start();
-  onda.frequency.value=.11;onda.connect(G(.045,mar.gain));onda.start()}
+  const f=ac.sampleRate/4|0;for(let i=0;i<f;i++){const k=i/f;d[i]=d[i]*k+d[d.length-f+i]*(1-k)}}
  if(ac.state!='running')ac.resume?.().catch(()=>{})}
 // acompanha o botão de som; é chamada a cada quadro pelo laço e também por telas.js
 function amb(){if(!ac||mudo===sv.mute)return;mudo=sv.mute;mestre.gain.setTargetAtTime(mudo?0:.8,ac.currentTime,.02)}

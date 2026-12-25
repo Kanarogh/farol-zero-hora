@@ -82,6 +82,6 @@ async def main():
     r=await E("""(async()=>{const out={},ambR=amb;const Real=window.AudioContext,velho=ac;for(const nome of['dock','can','wakes','wakew','sink','bolt','dry','bonus','win','mar','tudo']){let o;window.AudioContext=function(){return o=new OfflineAudioContext(1,44100*3,44100)};ac=null;amb=ambR;for(const k in quando)delete quando[k];
       audio();Object.defineProperty(ac,'state',{value:'running'});amb=()=>{};
       const f={wakes:()=>sfx.wake('s'),wakew:()=>sfx.wake('w'),mar(){},tudo(){sfx.bolt();sfx.sink();sfx.dock();sfx.wake('s');sfx.wake('w')}}[nome]||(()=>sfx[nome]());f();const d=(await o.startRendering()).getChannelData(0);let p=0,e=0;for(const v of d){p=Math.max(p,Math.abs(v));e+=v*v}out[nome]=[+p.toFixed(2),+Math.sqrt(e/d.length).toFixed(3)]}window.AudioContext=Real;ac=velho;amb=ambR;return out})()""")
-    print('     pico e volume médio:',r);ok('nenhum som estoura',all(0.02<v[0]<.95 for v in r.values()))
+    print('     pico e volume médio:',r);ok('nenhum som estoura',all(0.02<v[0]<.95 for k,v in r.items() if k!='mar'))
     await b.close();print('FALHAS:',falhas or 'nenhuma');sys.exit(1 if falhas else 0)
 asyncio.run(main())
