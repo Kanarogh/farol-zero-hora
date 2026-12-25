@@ -2,7 +2,7 @@
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
 IP='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
-UA={'ios':IP+'Version/18.0 Mobile/15E148 Safari/604.1','ios-outro':IP+'CriOS/140.0 Mobile/15E148 Safari/604.1','ios-dentro':IP+'Mobile/15E148 Instagram 300.0','android':'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36','android-dentro':'Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 Version/4.0 Chrome/140.0 Mobile Safari/537.36 Instagram 300','pc':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36'}
+UA={'ios':IP+'Version/18.0 Mobile/15E148 Safari/604.1','ios-outro':IP+'CriOS/140.0 Mobile/15E148 Safari/604.1','ios-dentro':IP+'Mobile/15E148 Instagram 300.0','ios-google':IP+'GSA/400.0 Mobile/15E148 Safari/604.1','android':'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36','android-dentro':'Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 Version/4.0 Chrome/140.0 Mobile Safari/537.36 Instagram 300','pc':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36'}
 async def main():
   s=subprocess.Popen([sys.executable,'-m','http.server','8984'],cwd=os.path.dirname(os.path.abspath(__file__))+'/..',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);await asyncio.sleep(1);mau=[];er=[]
   def ok(n,v,x=''):
