@@ -22,10 +22,22 @@ function carregaArte(ao){
  return Promise.all(l.map(n=>new Promise(r=>{let i=new Image(),foi=0,tent=0;const fim=()=>{if(foi)return;foi=1;ok++;diz();r()};setTimeout(fim,6000); // arquivo que não responde não segura a abertura
   i.onload=()=>{const a=AT[n.replace(/-(luz|escuro)$/,'')];if(a){IM[n]=i;if(foi)fundoDe=cartDe=''}(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(fim)};i.onerror=()=>{if(tent++)return fim();setTimeout(()=>{i.src='assets/'+n+'.webp?2'},400)};i.src='assets/'+n+'.webp'})))
   .then(()=>{fundoDe=cartDe='';const k=$('carrega');if(k){k.classList.add('foi');setTimeout(()=>k.remove(),500)}})}
+/* ---------- cenário guardado e perdido ----------
+   As camadas prontas moram na memória de vídeo, e o Android pode apagá-la quando o app vai para segundo plano: elas voltam
+   vazias (pretas). Por isso tudo é refeito ao voltar, quando o navegador avisa e quando uma amostra da camada sai preta. */
+let naCPU=false,perdas=0,olhoEm=0,olho=null; // naCPU: último recurso, camadas na memória comum, que nunca some
+const folha=(w,h,opaca)=>{const o=document.createElement('canvas');o.width=w;o.height=h;for(const e of['contextlost','contextrestored'])o.addEventListener(e,refazArte);return[o,o.getContext('2d',{alpha:!opaca,willReadFrequently:naCPU})]};
+function refazArte(){fundoDe=cartDe='';PR.clear();camF=camM=null}
+function vazia(o){if(!o||!o.width)return false;if(!olho){olho=document.createElement('canvas');olho.width=olho.height=6;olho=olho.getContext('2d',{willReadFrequently:true})}
+ olho.clearRect(0,0,6,6);olho.drawImage(o,0,0,6,6);const d=olho.getImageData(0,0,6,6).data;let m=0;for(let i=0;i<d.length;i+=4)m=Math.max(m,d[i]+d[i+1]+d[i+2]);return m<6}
+function vigia(t){if(t<olhoEm)return;olhoEm=t+1200;if(!vazia(mode=='home'?cE:camE)&&!vazia(mode=='home'?cZ:camL)){perdas=0;return}if(++perdas>2)naCPU=true;olhoEm=t+150;refazArte()}
+addEventListener('pageshow',()=>{refazArte();olhoEm=0});document.addEventListener('visibilitychange',()=>{if(!document.hidden){refazArte();olhoEm=0}});
+for(const e of['contextlost','contextrestored'])cv.addEventListener(e,ev=>{if(e=='contextrestored'&&typeof tela=='function')tela();refazArte()});
+
 /* cópia do sprite já no tamanho exato da tela: desenhar 1:1 é bem mais barato que reduzir a cada quadro */
 let PR=new Map();
 function pronto(n,a,e){const k=n+e.toFixed(2);let o=PR.get(k);if(o)return o;const i=IM[n],K=cv.width/(x1-x0)*e,q=a[0],w=Math.max(1,Math.round(a[1]*K)),h=Math.max(1,Math.round(a[2]*K)),fw=i.naturalWidth/q;
- if(PR.size>140)PR.clear();o=document.createElement('canvas');o.width=w*q;o.height=h;const t=o.getContext('2d');t.imageSmoothingQuality='high';for(let f=0;f<q;f++)t.drawImage(i,f*fw,0,fw,i.naturalHeight,f*w,0,w,h);o.fw=w;PR.set(k,o);return o}
+ if(PR.size>140)PR.clear();let t;[o,t]=folha(w*q,h);t.imageSmoothingQuality='high';for(let f=0;f<q;f++)t.drawImage(i,f*fw,0,fw,i.naturalHeight,f*w,0,w,h);o.fw=w;PR.set(k,o);return o}
 /* desenha o quadro q do sprite n, virado por dir (1 ou -1), com escala e */
 function sp(n,q,x,y,dir=1,e=1,rot=0,ct=c){if(!IM[n])return reserva(n,x,y,dir,ct);const a=AT[n]||AT[n.replace(/-(luz|escuro)$/,'')],i=pronto(n,a,e),w=i.fw;
  if(dir==1&&!rot){ct.drawImage(i,q*w,0,w,i.height,x-a[3]*e,y-a[4]*e,a[1]*e,a[2]*e);return}
@@ -43,10 +55,10 @@ function naVaranda(v){let q='nina';try{if(typeof heroi=='function')q=heroi()}cat
 /* ---------- camadas paradas, pintadas uma vez por tamanho de tela ---------- */
 let fundoDe='',camE,camL,camD,camT,camTL; // mar escuro, mar claro, terra à noite, terra no amanhecer
 const LUA=[286,-16];
-function camada(alt,f,opaca){const k=cv.width/(x1-x0),o=document.createElement('canvas');o.width=cv.width;o.height=Math.max(1,Math.ceil(alt*k));const q=o.getContext('2d',{alpha:!opaca});q.scale(k,k);f(q);return o}
+function camada(alt,f,opaca){const k=cv.width/(x1-x0),[o,q]=folha(cv.width,Math.max(1,Math.ceil(alt*k)),opaca);q.scale(k,k);f(q);return o}
 const TY=462; // topo da camada de terra
 function preparaFundo(){
- const chave=[cv.width,cv.height,x0,y0].join();if(chave==fundoDe)return;fundoDe=chave;PR.clear();const alt=cv.height*(x1-x0)/cv.width;
+ const chave=[cv.width,cv.height,x0,y0].join();if(chave==fundoDe)return;fundoDe=chave;PR.clear();cE=cZ=null;cartDe='';const alt=cv.height*(x1-x0)/cv.width;
  const mar=v=>camada(alt,q=>{q.translate(-x0,-y0);q.fillStyle=v=='escuro'?'#0d2c36':'#1f938f';q.fillRect(x0,y0,x1-x0,alt);
   const i=IM['fundo-'+v];if(i){const w=400,ini=Math.floor((x0+20)/w)*w-20;for(let x=ini,k=Math.round((ini+20)/w);x<x1;x+=w,k++){q.save();if(k%2){q.translate(x+w,0);q.scale(-1,1)}else q.translate(x,0);q.drawImage(i,0,-190,w+.6,830);q.restore()}
    if(y0<-190){const g0=q.createLinearGradient(0,y0,0,-190);g0.addColorStop(0,v=='dia'?'#4aa9bd':v=='luz'?'#17727f':'#04141b');g0.addColorStop(1,v=='dia'?'#5fb9c9':v=='luz'?'#1f7f8f':'#061820');q.fillStyle=g0;q.fillRect(x0,y0,x1-x0,-190-y0+1)}}
@@ -139,9 +151,9 @@ function facho(b){const R=b.R,on=g.lens.filter(l=>l.on),K=cv.width/(x1-x0),bx=ca
 
 /* ---------- abertura: o cartaz, com o facho virando escuro em cor ---------- */
 let cartDe='',cE,cZ,cP;
-function preparaCartaz(){const chave=cv.width+','+cv.height;if(chave==cartDe)return;const E=IM['cartaz-escuro'],Z=IM['cartaz-luz'];if(!E||!Z)return;cartDe=chave;
+function preparaCartaz(){const chave=cv.width+','+cv.height;if(chave==cartDe)return;const E=IM['cartaz-escuro'],Z=IM['cartaz-luz'];if(!E||!Z)return;cartDe=chave;camE=camL=camD=camT=camTL=null;fundoDe='';
  const d=cv.width/W,k=Math.max(H/1040,Math.min(W/480,H/780)),ox=(W-480*k)/2,oy=-(1040*k-H)*.55;cP={k:d*k,x:d*ox,y:d*oy,ox:ox/k};
- const faz=(i,ex)=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const q=o.getContext('2d',{alpha:false});q.imageSmoothingQuality='high';q.setTransform(cP.k,0,0,cP.k,cP.x,cP.y);if(cP.ox<1){q.drawImage(i,0,0,480,1040);ex(q);return o}
+ const faz=(i,ex)=>{const[o,q]=folha(cv.width,cv.height,true);q.imageSmoothingQuality='high';q.setTransform(cP.k,0,0,cP.k,cP.x,cP.y);if(cP.ox<1){q.drawImage(i,0,0,480,1040);ex(q);return o}
   // tela larga: mar e céu continuam para os lados e o cartaz se dissolve neles
   const F=IM[i==E?'fundo-escuro':'fundo-luz'],e=520/236,w=400*e;if(F)for(let n=-Math.ceil((cP.ox+240)/w);n*w<480+cP.ox;n++){q.save();if(n%2){q.translate((n+1)*w,0);q.scale(-1,1)}else q.translate(n*w,0);q.drawImage(F,0,0,w+1,830*e);q.restore()}
   const t=document.createElement('canvas');t.width=960;t.height=2080;const u=t.getContext('2d');u.drawImage(i,0,0);const G=u.createLinearGradient(0,0,960,0);for(const[x,o]of[[0,0],[.16,1],[.86,1],[1,0]])G.addColorStop(x,`rgba(0,0,0,${o})`);u.globalCompositeOperation='destination-in';u.fillStyle=G;u.fillRect(0,0,960,2080);q.drawImage(t,0,0,480,1040);ex(q);return o};
@@ -177,7 +189,7 @@ function regula(ini,fim){const iv=ini-med.a;med.a=ini;if(iv<=0||iv>250){med.ruim
  if(med.ruim>2500&&(!beam||mode=='home')||med.ruim>6000){qualidade++;med.ruim=0;med.n=0;med.dur=0;med.int=16;if(typeof ajustaResolucao=='function'){ajustaResolucao(qualidade);pinta()}}} // repinta na hora: mudar o canvas o apaga
 function draw(){if(!cv.width||!cv.height){ // aba ou WebView que nasceu com tamanho zero
   if(!innerWidth||!innerHeight||typeof size!='function')return;size();if(!cv.width||!cv.height)return}
- const t=performance.now();pinta();regula(t,performance.now())}
+ const t=performance.now();pinta();vigia(t);regula(t,performance.now())}
 function pinta(){
  if(mode=='home'){cartaz();return}
  preparaFundo();c.save();tx=ty=0;if(shake>0&&!calm){const k=cv.width/(x1-x0);tx=Math.round((Math.random()-.5)*shake*k);ty=Math.round((Math.random()-.5)*shake*k);c.translate(tx/k,ty/k)}
